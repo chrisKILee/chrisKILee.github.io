@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FC온라인 전술 팁 가이드</title>
+<link rel="stylesheet" href="/templates/assets/common.css" />
+<style>
+  :root { --accent: #15803d; --accent-soft: #e8f5ec; --pitch: #2f7d46; --pitch-line: #e9f5ec; --warn: #b45309; }
+  [data-theme="dark"] { --accent: #4ade80; --accent-soft: color-mix(in oklab, #4ade80 16%, #18181a); --pitch: #1f5532; --pitch-line: #cfe9d6; --warn: #f59e0b; }
+  body { font-family: var(--font-sans); word-break: keep-all; overflow-wrap: break-word; font-size: 16px; }
+  p, li { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  .nb { white-space: nowrap; }
+
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .toc-wrap { position: relative !important; top: 0 !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--line); } }
+  .toc-wrap { position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto; border-right: 1px solid var(--line); padding: 28px 22px 28px 28px; background: var(--bg); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .brand-mark { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+  [data-theme="dark"] .brand-mark { color: #08200f; }
+  .brand-name { font-size: 14px; font-weight: 600; }
+  .brand-sub { font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); }
+  .toc h4 { font-size: 12px; letter-spacing: .06em; color: var(--ink-3); margin: 20px 0 8px; font-weight: 600; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc a { display: block; padding: 5px 10px; color: var(--ink-2); font-size: 14px; border-radius: 5px; border-left: 2px solid transparent; line-height: 1.4; }
+  .toc a:hover { background: var(--bg-sub); text-decoration: none; }
+  .toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .toc .toc-l3 { padding-left: 22px; font-size: 13px; color: var(--ink-3); }
+
+  .content { padding: 0 clamp(20px, 5vw, 72px) 120px; max-width: 900px; min-width: 0; }
+  .masthead { position: sticky; top: 48px; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 14px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 12px; }
+  .masthead strong { color: var(--ink); }
+  .doc-header { margin: 36px 0 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .08em; color: var(--accent); font-family: var(--font-mono); margin-bottom: 8px; }
+  .doc-eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+  .doc-title { font-size: clamp(28px, 4vw, 42px); margin: 0 0 12px; letter-spacing: -.02em; line-height: 1.2; font-weight: 700; }
+  .doc-deck { color: var(--ink-2); font-size: 17px; margin: 0; line-height: 1.6; max-width: 680px; }
+  .doc-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--ink-3); font-family: var(--font-mono); }
+  .doc-meta strong { color: var(--ink-2); font-weight: 500; }
+
+  section { scroll-margin-top: 100px; }
+  h2.section { font-size: 24px; margin: 64px 0 16px; letter-spacing: -.01em; font-weight: 700; scroll-margin-top: 100px; }
+  h3.subsection { font-size: 18px; margin: 36px 0 10px; font-weight: 600; scroll-margin-top: 100px; }
+  .content p, .content li { font-size: 15px; line-height: 1.75; color: var(--ink-2); }
+  .content ul { padding-left: 20px; }
+
+  .callout { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--bg-elev); border-radius: 8px; padding: 16px 18px; margin: 20px 0; font-size: 15px; color: var(--ink-2); line-height: 1.7; }
+  .callout-tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--accent); margin-bottom: 4px; display: block; font-family: var(--font-mono); }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.warn .callout-tag { color: var(--warn); }
+  .callout ul { margin: 6px 0 0; }
+
+  .tbl-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  table.t th, table.t td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.6; color: var(--ink-2); }
+  table.t th { background: var(--bg-sub); color: var(--ink); font-weight: 600; font-size: 13px; }
+  table.t tr:last-child td { border-bottom: 0; }
+  table.t td.k { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+  .src { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 0 5px; margin: 0 1px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--accent); background: var(--accent-soft); line-height: 1.5; vertical-align: 1px; white-space: nowrap; }
+  .src:hover { text-decoration: none; border-color: var(--accent); }
+  .kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-elev); color: var(--ink); white-space: nowrap; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-3); white-space: nowrap; }
+  .pill.ok { border-color: var(--accent); color: var(--accent); }
+  .pill.no { border-color: var(--warn); color: var(--warn); }
+
+  .step { display: grid; grid-template-columns: 36px 1fr; gap: 14px; margin: 20px 0; }
+  .step-num { width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; font-family: var(--font-mono); margin-top: 2px; }
+  [data-theme="dark"] .step-num { color: #08200f; }
+  .step h4 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .step p { margin: 4px 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 20px 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--bg-elev); }
+  .card h4 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 6px 0; font-size: 14px; line-height: 1.65; }
+  .card .set { font-family: var(--font-mono); font-size: 13px; color: var(--ink); background: var(--bg-sub); border-radius: 6px; padding: 10px 12px; margin: 10px 0; white-space: pre-wrap; line-height: 1.7; }
+
+  figure { margin: 24px 0; }
+  figure svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); }
+  figcaption { font-size: 13px; color: var(--ink-3); margin-top: 8px; font-family: var(--font-mono); }
+  .svg-ink { fill: var(--ink); } .svg-ink2 { fill: var(--ink-2); } .svg-ink3 { fill: var(--ink-3); }
+  .svg-line { stroke: var(--line-strong); } .svg-acc { fill: var(--accent); } .svg-acc-s { stroke: var(--accent); }
+  .svg-cell { fill: var(--bg-sub); stroke: var(--line); } .svg-cell-hi { fill: var(--accent-soft); stroke: var(--accent); }
+
+  ol.srclist { padding-left: 0; list-style: none; }
+  ol.srclist li { font-size: 14px; line-height: 1.6; padding: 8px 0; border-bottom: 1px dashed var(--line); scroll-margin-top: 110px; }
+  ol.srclist li:target { background: var(--accent-soft); }
+  ol.srclist .sid { display: inline-block; min-width: 40px; font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+  ol.srclist .sd { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); margin-right: 6px; }
+  ol.srclist a.u { word-break: break-all; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="toc-wrap">
+    <div class="brand">
+      <span class="brand-mark">FC</span>
+      <div>
+        <div class="brand-name">FC온라인 전술 팁</div>
+        <div class="brand-sub">2026.08.28 ~ 11.28 자료</div>
+      </div>
+    </div>
+    <nav class="toc">
+      <h4>시작</h4>
+      <ul>
+        <li><a href="#overview">개요 · 읽는 법</a></li>
+      </ul>
+      <h4>전술 설정</h4>
+      <ul>
+        <li><a href="#team">팀 전술 수치의 의미</a></li>
+        <li><a href="#team-attack" class="toc-l3">공격 전술</a></li>
+        <li><a href="#team-defense" class="toc-l3">수비 전술</a></li>
+        <li><a href="#individual">개인 전술</a></li>
+        <li><a href="#longpass">긴패스 속공 세팅</a></li>
+        <li><a href="#longpass-setup" class="toc-l3">추천 출발 세팅</a></li>
+      </ul>
+      <h4>플레이</h4>
+      <ul>
+        <li><a href="#buildup">빌드업 팁</a></li>
+        <li><a href="#skills">쉽고 효과적인 개인기</a></li>
+        <li><a href="#setpiece">세트피스 팁</a></li>
+      </ul>
+      <h4>참고</h4>
+      <ul>
+        <li><a href="#limits">조사 한계</a></li>
+        <li><a href="#sources">출처 목록</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content" data-search-root>
+    <div class="masthead"><strong>FC온라인 전술 팁 가이드</strong><span>최근 3개월 자료 · 출처 44건</span></div>
+
+    <header class="doc-header">
+      <div class="doc-eyebrow">FC ONLINE · TACTICS</div>
+      <h1 class="doc-title">FC온라인 전술 팁 가이드 — 긴패스 속공 중심</h1>
+      <p class="doc-deck">팀전술·개인전술 수치가 실제로 무엇을 바꾸는지, 긴패스 위주 속공을 하려면 어떻게 세팅하는지, 빌드업·개인기·세트피스 팁까지. 최근 3개월 유튜브·인벤·fc-info·넥슨 공지에서 모은 내용만 담았습니다.</p>
+      <div class="doc-meta">
+        <span><strong>자료 기간</strong> · 2026.08.28 ~ 2026.11.28</span>
+        <span><strong>작성</strong> · 2026.11.28</span>
+        <span><strong>출처</strong> · 유튜브 23 · 인벤 14 · fc-info 3 · 넥슨 4</span>
+      </div>
+    </header>
+
+    <!-- ============ 개요 ============ -->
+    <section id="overview">
+      <h2 class="section">개요 · 읽는 법</h2>
+      <p>모든 문장 끝의 <span class="src">Y2</span> 같은 배지가 출처입니다. 누르면 하단 <a href="#sources">출처 목록</a>으로 이동합니다. 접두어 의미는 아래와 같습니다.</p>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>접두어</th><th>출처 종류</th><th>신뢰도 메모</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Y</td><td>유튜브 영상 (전술 소개·해설)</td><td>한국어 자동자막으로 확인 — 수치는 맥락상 분명한 것만 옮김</td></tr>
+          <tr><td class="k">I</td><td>인벤 FC온라인 게시판 (팁과노하우·자유게시판)</td><td>개인 경험담 — 작성자 주장으로 읽을 것</td></tr>
+          <tr><td class="k">C</td><td>fc-info.com 게시판</td><td>유저 글</td></tr>
+          <tr><td class="k">N</td><td>넥슨 공식 공지 · PEAK</td><td>규칙 변경은 공식 / PEAK는 블로거 글</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">
+        <span class="callout-tag">먼저 알아둘 것</span>
+        <ul>
+          <li>최근 3개월 안에 <strong>넥슨이 팀전술·개인전술 항목의 공식 정의를 낸 자료는 없습니다.</strong> 아래 "의미"는 랭커·유튜버가 직접 써 보고 관찰한 효과입니다.</li>
+          <li>수치 범위(예: 1~10)는 기간 안 자료로 확인하지 못해 적지 않았습니다.</li>
+          <li>출처끼리 의견이 갈리는 곳은 <span class="pill no">엇갈림</span>으로 표시하고 양쪽을 모두 적었습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 팀 전술 ============ -->
+    <section id="team">
+      <h2 class="section">팀 전술 — 각 수치가 바꾸는 것</h2>
+      <p>현재 버전에서 실제로 쓰이는 항목명은 <strong>공격: 빌드업 플레이 · 기회 만들기 · 폭 · 박스 안쪽 선수</strong>, <strong>수비: 수비 스타일 · 폭 · 깊이</strong>입니다. "찬스 메이킹"이라는 이름은 기간 안 자료에서 확인되지 않았고, 같은 자리를 "기회 만들기"라고 부릅니다. <span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y2">Y2</a></span><span class="src"><a href="#src-Y3">Y3</a></span></p>
+
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>구분</th><th>항목</th><th>기간 내 자료에서 쓰인 값</th><th>한 줄 의미 (관찰)</th></tr></thead>
+        <tbody>
+          <tr><td>공격</td><td class="k">빌드업 플레이</td><td>밸런스 / 긴 패스 / 빠른 빌드업</td><td>내 진영에서 공을 잡았을 때 동료가 얼마나 빨리·멀리 올라가는가</td></tr>
+          <tr><td>공격</td><td class="k">기회 만들기</td><td>밸런스 / 긴 패스 / 짧은 패스 / 빠른 빌드업</td><td>상대 진영에서의 침투 성향 — 긴 패스일수록 풀백까지 깊게 올라감</td></tr>
+          <tr><td>공격</td><td class="k">폭</td><td>5 ~ 7</td><td>공격 시 좌우로 벌리는 정도 — 측면 공미를 윙처럼 쓰려면 높임</td></tr>
+          <tr><td>공격</td><td class="k">박스 안쪽 선수</td><td>4 ~ 7</td><td>박스로 침투하는 인원 — 높이면 볼란치·CM까지 올라옴</td></tr>
+          <tr><td>수비</td><td class="k">수비 스타일</td><td>밸런스 / 지속적인 압박 / 후퇴</td><td>볼을 잃었을 때 압박할지 물러날지</td></tr>
+          <tr><td>수비</td><td class="k">폭</td><td>5, 6</td><td>수비 블록 좌우 간격</td></tr>
+          <tr><td>수비</td><td class="k">깊이</td><td>1, 3, 4, 8</td><td>수비 라인 높이 — 낮추면 라인이 내려감</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="subsection" id="team-attack">공격 전술 상세</h3>
+
+      <h4>① 빌드업 플레이</h4>
+      <ul>
+        <li><strong>긴 패스</strong> — 공을 잡는 순간 선수들이 쭉쭉 올라가 밸런스보다 전개가 확실히 빠르다. 수동 침투 없이도 공미가 뒤로 연결하는 순간 최전방·측면 공미가 앞으로 뛴다. 랭커 1·3·5위 공통 설정. <span class="src"><a href="#src-Y2">Y2</a></span> "지금 게임에서 역습을 안 나가는 건 핸디캡" <span class="src"><a href="#src-Y7">Y7</a></span></li>
+        <li><strong>밸런스</strong> — 선수들이 적절한 간격을 유지하며 받아 줘 안정적. <span class="src"><a href="#src-Y1">Y1</a></span> 상대 압박이 세고 탈압박이 자신 없으면 밸런스로 안전하게. <span class="src"><a href="#src-Y16">Y16</a></span></li>
+        <li><strong>빠른 빌드업</strong> — 공간이 나면 다 뛰어 들어가 수동 침투를 덜 써도 된다. 단점은 스태미나 → 특성 "두 개의 심장"으로 보완. <span class="src"><a href="#src-Y8">Y8</a></span></li>
+      </ul>
+      <div class="callout warn"><span class="callout-tag">엇갈림 · 빌드업 긴 패스</span>
+        4141에서 긴 패스를 쓰면 2선이 너무 빨리 올라가 원볼란치가 고립·빌드업이 막혀 밸런스를 쓴다 <span class="src"><a href="#src-Y1">Y1</a></span>. 빌드업 단계에서 긴 패스는 선수들이 너무 앞으로 올라가 선호하지 않는다 <span class="src"><a href="#src-Y3">Y3</a></span>.
+      </div>
+
+      <h4>② 기회 만들기</h4>
+      <ul>
+        <li><strong>긴 패스</strong> — 앞쪽에서 모든 선수가 자동으로 침투하는 움직임. <span class="src"><a href="#src-Y3">Y3</a></span> 공격 가담을 안 걸어도 볼란치가 활발하고 공미 침투가 강하다. <span class="src"><a href="#src-Y14">Y14</a></span></li>
+        <li><strong>부작용: 풀백 "가출"</strong> — 풀백이 윙어를 넘어 깊이 침투해, 뺏기면 역습을 세게 맞는다. <span class="src"><a href="#src-Y7">Y7</a></span><span class="src"><a href="#src-Y13">Y13</a></span><span class="src"><a href="#src-Y14">Y14</a></span> → 풀백 개인전술 <strong>"중앙 지원"</strong>으로 보완. <span class="src"><a href="#src-Y13">Y13</a></span></li>
+        <li><strong>밸런스</strong> — 풀백 위치를 통제하고 필요할 때만 직접 올림. <span class="src"><a href="#src-Y7">Y7</a></span></li>
+        <li><strong>짧은 패스</strong> — 박스 밀집 구역에서 턴하며 수비를 제끼고 옆으로 빠지는 움직임에 가장 좋다. <span class="src"><a href="#src-Y9">Y9</a></span></li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="빌드업 플레이와 기회 만들기 조합별 출처 매트릭스">
+          <!-- header row y 16~56 / row1 y 66~170 / row2 y 180~284 -->
+          <text x="80" y="42" text-anchor="middle" class="svg-ink3" font-size="12">빌드업 ↓ / 기회 →</text>
+          <rect x="150" y="16" width="270" height="40" rx="6" class="svg-cell"/>
+          <text x="285" y="41" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">기회 만들기 · 긴 패스</text>
+          <rect x="430" y="16" width="270" height="40" rx="6" class="svg-cell"/>
+          <text x="565" y="41" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">기회 만들기 · 밸런스</text>
+
+          <rect x="20" y="66" width="120" height="104" rx="6" class="svg-cell"/>
+          <text x="80" y="112" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">빌드업</text>
+          <text x="80" y="132" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">긴 패스</text>
+          <rect x="150" y="66" width="270" height="104" rx="6" class="svg-cell-hi"/>
+          <text x="166" y="94" class="svg-ink" font-size="14" font-weight="700">역습 극대화 (랭커 다수)</text>
+          <text x="166" y="118" class="svg-ink2" font-size="13">Y2 · Y4 · Y5 · Y17</text>
+          <text x="166" y="142" class="svg-ink3" font-size="12">위험: 풀백 과다 전진 → 중앙 지원</text>
+          <rect x="430" y="66" width="270" height="104" rx="6" class="svg-cell"/>
+          <text x="446" y="94" class="svg-ink" font-size="14" font-weight="700">역습 + 풀백 통제</text>
+          <text x="446" y="118" class="svg-ink2" font-size="13">Y7 (방배우)</text>
+          <text x="446" y="142" class="svg-ink3" font-size="12">풀백은 필요할 때 직접 올림</text>
+
+          <rect x="20" y="180" width="120" height="104" rx="6" class="svg-cell"/>
+          <text x="80" y="226" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">빌드업</text>
+          <text x="80" y="246" text-anchor="middle" class="svg-ink" font-size="14" font-weight="700">밸런스</text>
+          <rect x="150" y="180" width="270" height="104" rx="6" class="svg-cell"/>
+          <text x="166" y="208" class="svg-ink" font-size="14" font-weight="700">안정 빌드업 + 전방 자동 침투</text>
+          <text x="166" y="232" class="svg-ink2" font-size="13">Y3 (김재디 4123)</text>
+          <text x="166" y="256" class="svg-ink3" font-size="12">후방은 간격 유지, 앞에서만 쏟아짐</text>
+          <rect x="430" y="180" width="270" height="104" rx="6" class="svg-cell"/>
+          <text x="446" y="208" class="svg-ink" font-size="14" font-weight="700">원볼란치 고립 방지</text>
+          <text x="446" y="232" class="svg-ink2" font-size="13">Y1 (용돌이 4141)</text>
+          <text x="446" y="256" class="svg-ink3" font-size="12">긴 패스는 롱볼 조작으로 대신</text>
+        </svg>
+        <figcaption>FIG.1 · 빌드업 플레이 × 기회 만들기 조합과 그 조합을 쓴 출처 (강조 칸 = 긴패스 속공의 기본형)</figcaption>
+      </figure>
+
+      <h4>③ 공격 폭</h4>
+      <ul>
+        <li><strong>6</strong> — LAM·RAM으로 사이드를 넓게 벌려 역습에 좋고 상대 수비 간격을 벌린다. <span class="src"><a href="#src-Y5">Y5</a></span> 측면이 LAM·RAM이어도 6이면 사이드 활용이 불편하지 않다. <span class="src"><a href="#src-Y2">Y2</a></span></li>
+        <li><strong>7</strong> — 사이드가 자주 열린다 <span class="src"><a href="#src-Y17">Y17</a></span>. 좁게 선 LAM·RAM을 윙처럼 쓰려고 넓혔다 <span class="src"><a href="#src-Y12">Y12</a></span>. 측면·하프 스페이스 공략 <span class="src"><a href="#src-C1">C1</a></span>.</li>
+        <li><span class="pill no">엇갈림</span> "폭은 사실 큰 차이 없는 것 같다" <span class="src"><a href="#src-Y11">Y11</a></span></li>
+      </ul>
+
+      <h4>④ 박스 안쪽 선수</h4>
+      <ul>
+        <li><strong>7로 높임</strong> — 6-6일 땐 역습이 잘 안 살았는데 7로 두니 더 과감히 침투, 역습 때 줄 곳이 많아짐 <span class="src"><a href="#src-Y4">Y4</a></span>. 가장 큰 효과는 볼란치를 올라오게 하는 것 <span class="src"><a href="#src-Y11">Y11</a></span>. 중미 둘을 침투시키려고 7 <span class="src"><a href="#src-Y9">Y9</a></span>.</li>
+        <li><strong>4로 낮춤</strong> — 공미를 수동 침투시켜 크로스로 엮으려고 일부러 4 <span class="src"><a href="#src-Y16">Y16</a></span><span class="src"><a href="#src-Y12">Y12</a></span>.</li>
+      </ul>
+
+      <h3 class="subsection" id="team-defense">수비 전술 상세</h3>
+      <ul>
+        <li><strong>밸런스가 대세</strong> — "수비는 밸런스 고정, 다른 거 안 써요" <span class="src"><a href="#src-Y3">Y3</a></span>. Y1·Y2·Y7·Y9도 밸런스.</li>
+        <li><strong>지속적인 압박</strong> — KWAK 선수 압박 포메이션 <span class="src"><a href="#src-Y19">Y19</a></span>.</li>
+        <li><strong>후퇴</strong> — 후퇴 + 빠른 빌드업 조합을 두 개의 심장과 시험, "후퇴가 생각보다 많이 좋았다". 두 개의 심장을 빼면 역습 속도·안정감이 떨어짐 <span class="src"><a href="#src-Y8">Y8</a></span>.</li>
+        <li><strong>상대가 긴 패스 역습만 노릴 때</strong> — 라인을 올리고 볼 터치 실수를 노려 강하게 압박, 센터백도 전진시키는 게 애매한 밸런스보다 낫다는 개인 의견 <span class="src"><a href="#src-I2">I2</a></span>.</li>
+      </ul>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>출처</th><th>수비 스타일 / 폭 / 깊이</th><th>근거</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Y2</td><td>밸런스 / 5 / 3</td><td>랭커 셋의 폭은 5·6으로 달랐지만 깊이는 모두 3</td></tr>
+          <tr><td class="k">Y3</td><td>밸런스 / 5 / 3</td><td>"일반적인 수치"</td></tr>
+          <tr><td class="k">Y7</td><td>밸런스 / 5 / 3</td><td>"요즘 5·3이 보편적으로 수비하기 편하다"</td></tr>
+          <tr><td class="k">Y1</td><td>밸런스 / 6 / 4</td><td>—</td></tr>
+          <tr><td class="k">Y9</td><td>밸런스 / 5 / 1</td><td>크로스는 수비 뒤 침투 때 먹히니 라인을 내려 뒷공간을 없앰</td></tr>
+          <tr><td class="k">Y10</td><td>깊이 8</td><td>"생각보다 수비하는 데 괜찮다"</td></tr>
+          <tr><td class="k">Y12</td><td>5-4 / 5-3 / 6-3 / 6-4</td><td>"편한 대로, 다 비슷하다"</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ 개인 전술 ============ -->
+    <section id="individual">
+      <h2 class="section">개인 전술 — 옵션별 관찰된 효과</h2>
+      <p>기간 안에 공식 항목 목록은 없어서, 영상·글에서 실제로 쓰인 옵션과 그 효과만 정리했습니다. 영상에 나오는 약어(AS2, PF2, AR1, SR 등)는 정의를 확인하지 못해 풀어 쓰지 않았습니다.</p>
+
+      <h3 class="subsection">공격 관련</h3>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>옵션</th><th>주 포지션</th><th>효과 / 사용 이유</th><th>출처</th></tr></thead>
+        <tbody>
+          <tr><td class="k">뒤에서 침투</td><td>ST</td><td>수동 침투 없이도 계속 뒷공간 침투 → 스루패스 득점이 많음</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y2">Y2</a></span></td></tr>
+          <tr><td class="k">넓은 지역 빈공간 침투</td><td>ST · CAM · 측면 공미</td><td>빈 공간을 찾아 들어감. CAM에 걸면 투톱처럼 움직임. 원톱은 대부분 "뒤에서 침투 + 넓은 지역"</td><td><span class="src"><a href="#src-Y2">Y2</a></span><span class="src"><a href="#src-Y4">Y4</a></span><span class="src"><a href="#src-Y16">Y16</a></span></td></tr>
+          <tr><td class="k">페널티 박스 안으로 침투</td><td>CAM · CM</td><td>크로스를 받으러 박스로 들어가는 움직임이 좋음</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y2">Y2</a></span><span class="src"><a href="#src-C1">C1</a></span></td></tr>
+          <tr><td class="k">자유 역할</td><td>CM · CAM</td><td>전개가 편하지만 공격 때 해야 할 조작이 늘어남</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y4">Y4</a></span></td></tr>
+          <tr><td class="k">공격 가담</td><td>CM · 볼란치</td><td>공격수를 넘어 침투. 긴 패스 세팅이면 볼란치에 안 걸어도 됨</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y4">Y4</a></span><span class="src"><a href="#src-Y14">Y14</a></span></td></tr>
+          <tr><td class="k">측면 위치</td><td>윙 · 측면 공미</td><td>평소 측면에 있어 톱·중미와 안 겹침. 수비 때 자리도 잘 잡음 ("넓은 지역"은 수비 위치를 못 잡음)</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y4">Y4</a></span></td></tr>
+          <tr><td class="k">크로스 시 측면 대기</td><td>윙</td><td>양 윙끼리 크로스를 주고받을 만큼 움직임이 좋음</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y2">Y2</a></span></td></tr>
+          <tr><td class="k">타겟 스트라이커</td><td>ST</td><td>타깃형 톱 운용. 패스 자동화 '중간' 추천 세팅에도 포함</td><td><span class="src"><a href="#src-Y3">Y3</a></span><span class="src"><a href="#src-I1">I1</a></span></td></tr>
+          <tr><td class="k">가짜 공격수</td><td>ST</td><td>"침투를 너무 잘해 줬다"</td><td><span class="src"><a href="#src-Y18">Y18</a></span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><span class="callout-tag">새 접근 · 아무것도 안 걸기</span>
+        윙포워드·중미에 개인전술을 걸지 않으면 윙이 가운데로 쏠리거나 공격수처럼 움직이는 변수가 생겨 더 유기적이다. 걸면 위치는 잘 잡지만 막혔을 때 수동 침투가 거의 필수. <span class="src"><a href="#src-Y3">Y3</a></span>
+      </div>
+
+      <h3 class="subsection">수비 · 후방 관련</h3>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>옵션</th><th>주 포지션</th><th>효과</th><th>출처</th></tr></thead>
+        <tbody>
+          <tr><td class="k">공격 시 후방 대기</td><td>CDM (원볼란치)</td><td>앞이 다 올라가면 뒤가 비므로 필수. 공격 참여도 3이면 후방 대기여도 역습 때 빈 공간으로 침투</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y3">Y3</a></span><span class="src"><a href="#src-Y9">Y9</a></span></td></tr>
+          <tr><td class="k">센터 커버</td><td>CDM · CM</td><td>볼란치에 센터 커버 + 공3/수3</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y7">Y7</a></span></td></tr>
+          <tr><td class="k">중앙 지원</td><td>풀백</td><td>긴 패스 세팅의 풀백 과다 전진("가출") 보완</td><td><span class="src"><a href="#src-Y13">Y13</a></span></td></tr>
+          <tr><td class="k">바깥쪽 오버랩</td><td>풀백 · 윙백</td><td>많이 튀어나가지 않고 필요할 때만 침투·크로스. 4231에선 "생명과도 같은 세팅". 중간에 끊기면 위험</td><td><span class="src"><a href="#src-Y1">Y1</a></span><span class="src"><a href="#src-Y4">Y4</a></span><span class="src"><a href="#src-Y10">Y10</a></span></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="subsection">공격 참여도 / 수비 참여도</h3>
+      <ul>
+        <li>CB 전원 공1/수3, 풀백 공1/수3 + 바깥쪽 오버랩, CDM 공3. <span class="src"><a href="#src-Y1">Y1</a></span></li>
+        <li>LDM·RDM은 공격 가담 없이 공3/수3 — 중거리 슛과 역습 대비 위치를 함께 노림. <span class="src"><a href="#src-Y5">Y5</a></span></li>
+        <li>긴 패스 세팅에서 윙어 공격 참여도를 3으로 두지 않은 이유: 너무 올라가 있으면 볼란치·풀백이 패스를 주기 어려움. <span class="src"><a href="#src-Y11">Y11</a></span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 긴패스 속공 ============ -->
+    <section id="longpass">
+      <h2 class="section">긴패스 위주 속공 — 어떻게 세팅하나</h2>
+      <p>최근 3개월 랭커·유튜버 세팅 중 <strong>역습·속공을 명시적으로 목표로 한 것</strong>만 모았습니다. 수치는 출처에 나온 그대로입니다.</p>
+
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>출처</th><th>포메이션</th><th>수비</th><th>빌드업</th><th>기회</th><th>공격 폭</th><th>박스</th><th>개인전술 핵심 · 설명</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Y5<br><span class="pill">KWAK 우승</span></td><td>4-2-3-1</td><td>—</td><td><strong>긴 패스</strong></td><td><strong>긴 패스</strong></td><td>6</td><td>7</td><td>LDM·RDM 공격 가담 없이 공3/수3. "둘 다 긴 패스 = 역습을 확실하게 살리겠다는 설정". 4222에선 공수 간격이 너무 벌어지지만 이 포메이션은 덜함</td></tr>
+          <tr><td class="k">Y4<br><span class="pill">곽준혁 본인</span></td><td>4-2-3-1</td><td>—</td><td>긴 패스</td><td>긴 패스</td><td>—</td><td>7</td><td>측면 공미 "측면" 위치, CAM "넓은 지역", 투볼란치 공격 가담 X, 풀백 오버랩. 뺏자마자 측면 공미가 투톱처럼 서 있어 역습이 편함</td></tr>
+          <tr><td class="k">Y2<br><span class="pill">랭커 1·3·5위</span></td><td>4-2-3-1</td><td>밸런스 5/3</td><td>긴 패스</td><td>긴 패스</td><td>6</td><td>6</td><td>ST "뒤에서 침투 + 넓은 지역", CAM "넓은 지역 + 박스 침투"</td></tr>
+          <tr><td class="k">Y7</td><td>4-2-3-1</td><td>밸런스 5/3</td><td>긴 패스</td><td><strong>밸런스</strong></td><td>6</td><td>6</td><td>볼치 센터 커버 3-3, 풀백 오버랩. 기회까지 긴 패스면 풀백이 너무 깊어 역습을 맞음</td></tr>
+          <tr><td class="k">Y17</td><td>—</td><td>—</td><td>긴 패스</td><td>긴 패스</td><td>7</td><td>—</td><td>ST에게 A패스 → ST가 QS로 뒤로 → "빌드업이 삭제되는 플레이"</td></tr>
+          <tr><td class="k">Y8</td><td>—</td><td><strong>후퇴</strong></td><td>빠른 빌드업</td><td>—</td><td>—</td><td>—</td><td>특성 두 개의 심장. 공간이 나면 알아서 뛰어 들어가 수동 침투를 덜 써도 됨</td></tr>
+        </tbody>
+      </table></div>
+
+      <figure>
+        <svg viewBox="0 0 720 380" role="img" aria-label="긴패스 속공 전개 흐름도">
+          <!-- pitch y 20~300 ; legend y 312~366 -->
+          <rect x="20" y="20" width="680" height="280" rx="8" fill="var(--pitch)"/>
+          <g fill="none" stroke="var(--pitch-line)" stroke-width="2" opacity=".8">
+            <rect x="20" y="20" width="680" height="280" rx="8"/>
+            <line x1="360" y1="20" x2="360" y2="300"/>
+            <circle cx="360" cy="160" r="40"/>
+            <rect x="20" y="95" width="70" height="130"/>
+            <rect x="630" y="95" width="70" height="130"/>
+          </g>
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fde68a"/></marker>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/></marker>
+          </defs>
+          <!-- ① 롱패스: CDM(190,190) -> LW(480,70) -->
+          <path d="M206,182 Q320,60 462,72" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+          <!-- ST run (500,190)->(600,175) -->
+          <path d="M516,188 L598,176" fill="none" stroke="#ffffff" stroke-width="2.5" marker-end="url(#ar2)"/>
+          <!-- CAM run (400,230)->(560,235) -->
+          <path d="M416,230 L560,236" fill="none" stroke="#ffffff" stroke-width="2.5" marker-end="url(#ar2)"/>
+          <!-- ③ 스루/크로스 LW -> box -->
+          <path d="M494,82 Q580,110 612,160" fill="none" stroke="#fde68a" stroke-width="3" marker-end="url(#ar)"/>
+          <!-- players -->
+          <g font-size="12" text-anchor="middle">
+            <circle cx="190" cy="190" r="15" fill="#fde68a"/><text x="190" y="194" fill="#1a2e05" font-weight="700">DM</text>
+            <text x="190" y="226" fill="#ffffff" font-weight="700">① 볼 탈취</text>
+            <circle cx="480" cy="72" r="15" fill="#ffffff"/><text x="480" y="76" fill="#14532d" font-weight="700">LAM</text>
+            <text x="480" y="44" fill="#ffffff" font-weight="700">② 측면에서 받기</text>
+            <circle cx="500" cy="190" r="15" fill="#ffffff"/><text x="500" y="194" fill="#14532d" font-weight="700">ST</text>
+            <text x="560" y="210" fill="#ffffff">뒤에서 침투</text>
+            <circle cx="400" cy="230" r="15" fill="#ffffff"/><text x="400" y="234" fill="#14532d" font-weight="700">CAM</text>
+            <text x="470" y="262" fill="#ffffff">넓은 지역 → 박스</text>
+            <text x="645" y="140" fill="#fde68a" font-weight="700">③ 마무리</text>
+            <text x="290" y="144" fill="#fde68a" font-weight="700">롱패스 (QW·A 로빙)</text>
+          </g>
+          <!-- legend -->
+          <text x="24" y="330" class="svg-ink" font-size="13" font-weight="700">흐름</text>
+          <text x="70" y="330" class="svg-ink2" font-size="13">① 볼란치 탈취 → ② 롱패스 한 번으로 측면 개방 → ③ 침투한 ST·CAM에게 마무리 패스</text>
+          <text x="24" y="356" class="svg-ink3" font-size="12">근거: 로빙 한 번에 사이드 개방(Y1) · 측면 공미 투톱처럼 대기(Y4) · 로빙 키(C2)</text>
+        </svg>
+        <figcaption>FIG.2 · 긴패스 속공의 기본 전개 (선수 위치는 개념도 — 출처의 설명을 도식화)</figcaption>
+      </figure>
+
+      <h3 class="subsection" id="longpass-setup">추천 출발 세팅 (출처 수치 조합)</h3>
+      <p>새 수치를 만들지 않고, 위 출처들에서 가장 많이 겹친 값을 두 가지로 묶었습니다. 먼저 A로 시작해서 역습을 자주 맞으면 B로 내려가는 순서를 권합니다.</p>
+      <div class="cards">
+        <div class="card">
+          <h4>A · 공격형 (긴 + 긴)</h4>
+          <div class="set">포메이션  4-2-3-1
+수비      밸런스 · 폭 5 · 깊이 3
+빌드업    긴 패스
+기회      긴 패스
+공격 폭   6
+박스 안쪽 7</div>
+          <p>근거: 빌드업·기회·폭·박스 <span class="src"><a href="#src-Y5">Y5</a></span><span class="src"><a href="#src-Y4">Y4</a></span>, 수비 5/3 <span class="src"><a href="#src-Y2">Y2</a></span><span class="src"><a href="#src-Y3">Y3</a></span><span class="src"><a href="#src-Y7">Y7</a></span></p>
+          <p>개인전술: ST 뒤에서 침투 + 넓은 지역 <span class="src"><a href="#src-Y2">Y2</a></span> · CAM 넓은 지역 <span class="src"><a href="#src-Y4">Y4</a></span> · 측면 공미 측면 위치 <span class="src"><a href="#src-Y4">Y4</a></span> · 투볼란치 공격 가담 X, 공3/수3 <span class="src"><a href="#src-Y5">Y5</a></span> · 풀백 오버랩 또는 중앙 지원 <span class="src"><a href="#src-Y4">Y4</a></span><span class="src"><a href="#src-Y13">Y13</a></span></p>
+        </div>
+        <div class="card">
+          <h4>B · 안정형 (긴 + 밸런스)</h4>
+          <div class="set">포메이션  4-2-3-1
+수비      밸런스 · 폭 5 · 깊이 3
+빌드업    긴 패스
+기회      밸런스
+공격 폭   6
+박스 안쪽 6</div>
+          <p>근거: 전체 세팅 <span class="src"><a href="#src-Y7">Y7</a></span></p>
+          <p>개인전술: 볼란치 센터 커버 · 공3/수3, 풀백 오버랩 <span class="src"><a href="#src-Y7">Y7</a></span>. 풀백은 필요할 때 직접 올려 역습 실점을 줄임.</p>
+        </div>
+      </div>
+      <div class="callout warn"><span class="callout-tag">포메이션 주의</span>
+        "긴 + 긴"은 4-2-2-2에서는 공수 간격이 너무 벌어져 하이 리스크·하이 리턴이 되기 쉽다 <span class="src"><a href="#src-Y5">Y5</a></span>. 4-1-4-1에서는 빌드업 긴 패스가 원볼란치를 고립시켰다 <span class="src"><a href="#src-Y1">Y1</a></span>. 긴패스 속공은 4-2-3-1 계열이 가장 무난합니다.
+      </div>
+      <div class="callout"><span class="callout-tag">참고 · 랭커 포메이션 분포</span>
+        공식경기 랭커 1,000명 기준 4-2-2-1-1 315명, 4-2-2-2 277명, 4-2-3-1 228명 (명수만 집계, 승률 의미 아님) <span class="src"><a href="#src-I4">I4</a></span>. 11월 셋째 주 1위 유저 4명: 4-2-3-1 ×2, 4-2-2-1-1, 4-2-2-2 <span class="src"><a href="#src-I5">I5</a></span>.
+      </div>
+
+      <h3 class="subsection">조작으로 속공 살리기</h3>
+      <ul>
+        <li>상대가 계속 압박하면 롱패스 → 압박이 풀리고 수비 간격이 벌어진다. <span class="src"><a href="#src-Y18">Y18</a></span></li>
+        <li>수미가 후방에서 FW 로빙 패스로 윙에게 연결하면 한 번에 사이드가 열린다. 풀백도 윙 침투를 보고 길게 스루패스를 넣으면 단독 찬스. <span class="src"><a href="#src-Y1">Y1</a></span></li>
+        <li>특성 <strong>"긴 패스 선호"</strong>는 CPU가 공을 가질 때 <em>띄우는 로빙 패스</em>(<span class="kbd">QW</span>, <span class="kbd">A</span>) 우선순위를 올린다. 빠른 전방 패스(<span class="kbd">ZS</span>)와는 다르다. 간격이 넓은 전술의 센터백·플레이메이커에게 고려할 만하고, 짧은 패스 위주 전술엔 비추천. <span class="src"><a href="#src-C2">C2</a></span></li>
+        <li>특성 <strong>"두 개의 심장"</strong> — 빠른 빌드업·속공의 스태미나 약점을 보완. 빼면 역습 속도가 덜 산다. <span class="src"><a href="#src-Y8">Y8</a></span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 빌드업 ============ -->
+    <section id="buildup">
+      <h2 class="section">빌드업 팁</h2>
+
+      <h3 class="subsection">1. 패스 자동화 설정부터 맞추기</h3>
+      <p>패스 미스는 자동·중간·수동 어디서나 납니다. 자동·중간은 입력이 자동화 범위를 벗어날 때, 수동은 입력 자체가 틀릴 때 납니다. <span class="src"><a href="#src-I1">I1</a></span></p>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>설정</th><th>맞는 사람</th><th>맞는 플레이</th></tr></thead>
+        <tbody>
+          <tr><td class="k">자동</td><td>패드·스틱이 익숙하지 않은 사람</td><td>가까운 선수에게 주는 계단식 플레이, 원터치 패스</td></tr>
+          <tr><td class="k">중간 (세미)</td><td>끊는 컨트롤은 되지만 미는 컨트롤이 어려운 사람</td><td><strong>빠른 전환·다이렉트 플레이, 수비 사이를 건너뛰는 패스</strong> — 긴패스 속공과 궁합</td></tr>
+          <tr><td class="k">수동</td><td>끊기·밀기에 숙련된 사람</td><td>원하는 타이밍·궤적. 수동 크로스·스루패스는 수비가 예측 못 한 공간으로 떨어짐 <span class="src"><a href="#src-I6">I6</a></span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><span class="callout-tag">중간 자동화 추천 세팅 (I1 원문)</span>
+        공격 전술 긴패스·빠른빌드업·밸런스 / 개인 전술 타겟맨·측면 위치·침투 / 훈련 코치 패스마스터·드라이브 땅볼패스 / 특성 커맨더·라인브레이커·크로스포쳐. 캔슬 패스와 시너지가 좋다. <span class="src"><a href="#src-I1">I1</a></span>
+      </div>
+
+      <h3 class="subsection">2. 압박 탈출 3단계 — 그린다 → 피한다 → 빠진다</h3>
+      <div class="step"><span class="step-num">1</span><div><h4>그린다</h4><p>내 주위에 원을 그려, 원에 가장 먼저 걸리는 수비수(가장 빨리 잡으러 올 선수)를 찾는다.</p></div></div>
+      <div class="step"><span class="step-num">2</span><div><h4>피한다</h4><p>수비수가 없는 쪽, 되도록 골대에 가까운 공간으로. 수비 둘 사이 좁은 틈이 아니라 위·아래나 뒤로 간다.</p></div></div>
+      <div class="step"><span class="step-num">3</span><div><h4>빠진다</h4><p>공간이 좁으면 일단 뒤로 물러서고, 수비가 따라 나오며 생긴 공간으로 빠진다. 패스 직전에는 방향키만 누르는 <strong>걷기</strong>로 공을 안정적으로 지킨다.</p></div></div>
+      <p>출처: <span class="src"><a href="#src-Y22">Y22</a></span><span class="src"><a href="#src-Y23">Y23</a></span></p>
+
+      <h3 class="subsection">3. 키보드 실전 팁</h3>
+      <ul>
+        <li>수동 침투 중 <span class="kbd">Q</span>를 한 번 더 누르면 침투 방향이 골대 쪽으로 꺾인다. 이때 스루패스를 주면 수비가 역동작에 걸려 1대1이 자주 난다. <span class="src"><a href="#src-I7">I7</a></span></li>
+        <li>윙어 크로스: 풀백을 뚫어 공간이 생기면 1~2초 여유를 두고 <span class="kbd">E</span>를 떼고, 공격수가 페널티 라인 근처에 왔을 때 올린다. <span class="src"><a href="#src-I7">I7</a></span></li>
+        <li>상대가 달려들면 무리하게 제치지 말고 뒤로 패스하거나 피하며 공간 난 선수를 찾는다. <span class="src"><a href="#src-I7">I7</a></span></li>
+      </ul>
+
+      <h3 class="subsection">4. 압박 메타 대응 구조</h3>
+      <p>기본 4-2-2-1-1이 공격 시 4-1-2-3, 수비 시 4-4-2로 바뀌는 구조. CDM에 "수비수 사이에 위치"를 줘 센터백 앞 빌드업 시작점으로 쓰고, GK·원톱을 뺀 9명에 훈련코치 "티키타카"로 강한 압박 속 짧은 패스로 풀어낸다. 볼을 잃으면 CDM이 후방에서 1차 저지, 볼란치 "재정비"로 빠르게 복귀. <span class="src"><a href="#src-C3">C3</a></span></p>
+
+      <div class="callout"><span class="callout-tag">공식 패치 · 9/30 점검</span>
+        그라운드 패스에서 방향·파워 게이지에 맞지 않는 선수가 리시버로 잡히던 현상 수정, 전방 패스 시 엉뚱한 오프사이드 선언 수정, 차단·태클 성공 후 공이 상대에게 가던 빈도 개선. <span class="src"><a href="#src-N3">N3</a></span>
+      </div>
+    </section>
+
+    <!-- ============ 개인기 ============ -->
+    <section id="skills">
+      <h2 class="section">쉽지만 효과적인 개인기</h2>
+      <p>"커맨드가 간단한 순한맛" 위주로 추렸습니다. 키 입력은 출처 표기 그대로이며, 유튜브 자막에서 옮긴 것 중 다른 출처로 확인된 것은 <span class="pill ok">교차확인</span>, 자막만 근거인 것은 <span class="pill">자막</span>으로 표시했습니다.</p>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>개인기</th><th>키보드</th><th>패드</th><th>언제</th><th>출처</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Z 드리블</td><td><span class="kbd">Z</span> + 방향키 (공식 명칭 컨트롤드 스프린트)</td><td>RB + L스틱</td><td>좁은 곳 탈압박. 몸싸움에 약하고 스태미나 소모 큼</td><td><span class="src"><a href="#src-Y23">Y23</a></span><span class="src"><a href="#src-N3">N3</a></span></td></tr>
+          <tr><td class="k">대각 넛멕</td><td><span class="kbd">Z</span>+<span class="kbd">X</span> + 방향키 <span class="pill ok">교차확인</span></td><td>LB + RB + R스틱</td><td><strong>수비가 붙기 직전</strong>에 대각으로. 성능이 압도적</td><td><span class="src"><a href="#src-Y23">Y23</a></span><span class="src"><a href="#src-I8">I8</a></span></td></tr>
+          <tr><td class="k">드래그백</td><td><span class="kbd">Z</span> 누른 채 선수 기준 뒤로 <span class="pill">자막</span></td><td>LB + RB + L스틱</td><td>박스 안에서 태클을 피하고 슈팅 각 만들기. <strong>한 번만 낚기</strong> (두 번째부턴 읽힘)</td><td><span class="src"><a href="#src-Y23">Y23</a></span></td></tr>
+          <tr><td class="k">턴 스핀</td><td><span class="kbd">Shift</span> + 선수 기준 앞 → 옆</td><td>R스틱 앞 → 옆</td><td>몸싸움 직전 떨쳐내기. 드래그백보다 빠름</td><td><span class="src"><a href="#src-Y23">Y23</a></span></td></tr>
+          <tr><td class="k">EC 드리블 (페이스업)</td><td><span class="kbd">E</span>+<span class="kbd">C</span> + 뒤로 <span class="pill ok">교차확인</span></td><td>LT + RT + L스틱 뒤로</td><td>상대 태클 타이밍 꼬기. 스피드스터 연계 필수</td><td><span class="src"><a href="#src-Y23">Y23</a></span><span class="src"><a href="#src-I9">I9</a></span></td></tr>
+          <tr><td class="k">트릭스터 슛 페이크</td><td><span class="kbd">A</span><span class="kbd">S</span> 따닥 + 방향키 <span class="pill ok">교차확인</span></td><td>X·A 따닥 + L스틱</td><td><strong>트릭스터 특성 필요</strong>. "무조건 쓰라"</td><td><span class="src"><a href="#src-Y23">Y23</a></span><span class="src"><a href="#src-I8">I8</a></span></td></tr>
+          <tr><td class="k">페이크 슛</td><td><span class="kbd">D</span> → <span class="kbd">S</span> + 방향키</td><td>—</td><td>박스 안에서 수비수 끌어내기. 초보 1순위</td><td><span class="src"><a href="#src-N4">N4</a></span></td></tr>
+          <tr><td class="k">사이드 스텝 (볼 롤)</td><td><span class="kbd">Shift</span> 누른 채 좌우</td><td>—</td><td>패스·슛 각도 만들기. 초보 1순위</td><td><span class="src"><a href="#src-N4">N4</a></span></td></tr>
+          <tr><td class="k">바디 페인트</td><td><span class="kbd">Shift</span> 누른 채 좌우 짧게 탭</td><td>—</td><td>1대1 방향 전환</td><td><span class="src"><a href="#src-N4">N4</a></span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><span class="callout-tag">엇갈림 · 힐 투 볼 롤</span>
+        넥슨 PEAK 블로거 글은 힐 투 볼 롤(<span class="kbd">Q</span>+<span class="kbd">Shift</span>+앞 → 뒤, 4성 이상)을 추천 <span class="src"><a href="#src-N4">N4</a></span>. 즐겜하자는 "지금은 사장된 개인기"라며 트릭스터 슛 페이크를 대안으로 제시 <span class="src"><a href="#src-Y23">Y23</a></span>.
+      </div>
+
+      <h3 class="subsection">스피드스터 콤보 — 속공과 바로 연결</h3>
+      <div class="step"><span class="step-num">1</span><div><h4>첫 터치는 짧게</h4><p>Z 드리블로 짧게 치거나, 방향키로 "톡톡" 두 번 터치해 수비를 본다. 9/30 패치로 Z 드리블도 스피드스터 발동 터치 조건에 포함. <span class="src"><a href="#src-I10">I10</a></span><span class="src"><a href="#src-N3">N3</a></span></p></div></div>
+      <div class="step"><span class="step-num">2</span><div><h4>EC로 당기기</h4><p><span class="kbd">E</span>+<span class="kbd">C</span>로 뒤나 뒷대각으로 당긴다. E를 누른 채 C만 떼면 더 빨리 발동한다는 경험담. <span class="src"><a href="#src-Y23">Y23</a></span><span class="src"><a href="#src-I9">I9</a></span></p></div></div>
+      <div class="step"><span class="step-num">3</span><div><h4>Ctrl로 치고 달리기</h4><p>E 단독 발동은 가속이 짧고 읽히기 쉽다. <span class="kbd">Ctrl</span> + 방향키 발동이 속도·가속 차이가 크다 (Shift로는 발동하지 않음). 역습 땐 수비형 미드필더가 끼어들기 전에 센터백과 1대1을 만든다. <span class="src"><a href="#src-I9">I9</a></span><span class="src"><a href="#src-I10">I10</a></span></p></div></div>
+      <p>Z 드리블과 퍼터 외엔 개인기를 거의 안 쓰고 챌린저를 찍었다는 키보드 유저도 있습니다 — 개인기보다 공간·패스가 먼저입니다. <span class="src"><a href="#src-I7">I7</a></span></p>
+    </section>
+
+    <!-- ============ 세트피스 ============ -->
+    <section id="setpiece">
+      <h2 class="section">세트피스 팁</h2>
+      <div class="callout warn"><span class="callout-tag">자료 공백</span>
+        최근 3개월 안에 코너킥 루트·프리킥 킥 방법(감아차기·무회전·게이지)·페널티킥을 <strong>텍스트로</strong> 정리한 자료는 찾지 못했습니다. 관련 영상은 아래 표에 있지만 자막 수집이 막혀 내용을 옮기지 못했습니다. 영상을 직접 확인해 주세요.
+      </div>
+
+      <h3 class="subsection">바뀐 규칙 (넥슨 공식)</h3>
+      <ul>
+        <li><strong>11/26 점검 · PvP</strong>: 세트피스 키커 변경은 <strong>3회</strong>까지, 변경해도 제한 시간이 초기화되지 않음. 제한 시간이 <strong>5초 이내</strong>면 경기 중단 불가. <span class="src"><a href="#src-N2">N2</a></span></li>
+        <li><strong>9/30 점검</strong>: 세트피스에서 추가 시간이 과도하게 쓰이면 경기가 종료되도록 수정. <span class="src"><a href="#src-N3">N3</a></span></li>
+      </ul>
+      <p>→ 키커를 여러 번 바꾸며 고민하면 손해입니다. 코너·프리킥 키커는 경기 전에 미리 정해 두세요.</p>
+
+      <h3 class="subsection">코너킥 · 프리킥 — C키로 동료 부르기</h3>
+      <ul>
+        <li>코너킥에서 공격 측은 <span class="kbd">C</span>로 선수를 불러올 수 있다. 수비 측이 불려 온 선수에 커서를 붙여 두면 AI가 다른 수비수까지 코너 쪽으로 끌고 가 골대 앞이 비는 문제가 제기됨 → 공격할 때 노려볼 포인트. <span class="src"><a href="#src-I11">I11</a></span></li>
+        <li>프리킥에서도 <span class="kbd">C</span>로 동료를 부른다. 부르는 동료는 팀 구성에 따라 바뀐다(지정 가능 여부는 미확인). <span class="src"><a href="#src-I12">I12</a></span></li>
+      </ul>
+
+      <h3 class="subsection">스로인</h3>
+      <p>타이탄 특성 선수의 초장거리 스로인 → 밀고 떨궈 주고 슛, 또는 바로 슛하는 패턴 경험담. <span class="src"><a href="#src-I13">I13</a></span></p>
+
+      <h3 class="subsection">직접 볼 만한 세트피스 영상 (기간 내)</h3>
+      <div class="tbl-wrap"><table class="t">
+        <thead><tr><th>분류</th><th>제목 · 채널</th><th>게시일</th></tr></thead>
+        <tbody>
+          <tr><td>프리킥</td><td><a href="https://www.youtube.com/watch?v=7yvvKGRaZJ0" target="_blank" rel="noopener">진짜 큰 결심하고 푸는 프리킥 넣는 법 공개</a> · 정준홍</td><td>2026-11-25</td></tr>
+          <tr><td>프리킥</td><td><a href="https://www.youtube.com/watch?v=99TNdiuSZFI" target="_blank" rel="noopener">한골 공짜인데 프리킥 연습 왜 안하세요!</a> · 모바이츠</td><td>2026-11-16</td></tr>
+          <tr><td>코너킥</td><td><a href="https://www.youtube.com/watch?v=OxzRrbTRj84" target="_blank" rel="noopener">한골 공짜인데 연습하셔야죠?? (#코너킥)</a> · 모바이츠</td><td>2026-11-15</td></tr>
+          <tr><td>코너킥</td><td><a href="https://www.youtube.com/watch?v=g_XJ38tEJVA" target="_blank" rel="noopener">코너킥 숏패스</a> · Leftfoot</td><td>2026-11-09</td></tr>
+          <tr><td>종합</td><td><a href="https://www.youtube.com/watch?v=snD6tSvkPCk" target="_blank" rel="noopener">BFX 세트피스 대방출 (코너킥 00:13 · 프리킥 07:30 · D로스 12:12)</a> · 태연한경식이</td><td>2026-09-16</td></tr>
+          <tr><td>프리킥</td><td><a href="https://www.youtube.com/watch?v=Q0L3dbeZDcg" target="_blank" rel="noopener">파워너클프리킥</a> · 비둘기</td><td>2026-10-07</td></tr>
+          <tr><td>득점루트</td><td><a href="https://www.youtube.com/watch?v=Gy0zeXpD5dI" target="_blank" rel="noopener">슈챔 가는 얍삽이 골루트 TOP 5</a> · 축구왕 용돌이</td><td>2026-08-30</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ 한계 ============ -->
+    <section id="limits">
+      <h2 class="section">조사 한계</h2>
+      <ul>
+        <li>유튜브 자막 수집 도중 YouTube가 요청을 막아(HTTP 429) 일부 영상은 제목·게시일만 확인했습니다. 내용을 확인한 영상은 23개입니다.</li>
+        <li>유튜브 내용은 자동자막 기반이라 키 이름 오인식 가능성이 있습니다. 다른 출처로 확인된 키만 <span class="pill ok">교차확인</span>으로 표시했습니다.</li>
+        <li>넥슨 공식 가이드 페이지는 이벤트 페이지로 리다이렉트되어 접근하지 못했고, 공지 3건과 PEAK 글 1건만 사용했습니다.</li>
+        <li>인벤 전술 글 상당수는 수치를 이미지로만 올려 텍스트로 인용하지 못했습니다.</li>
+        <li>기간 밖이라 제외한 자료: 인벤 웹진 초보 가이드(2026-06~07), 넥슨 '팀 성향' 노트(2023), 타이탄아저씨 롱패스 빌드업 쇼츠(2026-08-27, 하루 차이) 등.</li>
+      </ul>
+    </section>
+
+    <!-- ============ 출처 ============ -->
+    <section id="sources">
+      <h2 class="section">출처 목록</h2>
+      <h3 class="subsection">유튜브</h3>
+      <ol class="srclist">
+        <li id="src-Y1"><span class="sid">Y1</span><span class="sd">2026-11-14</span>축구왕 용돌이 — 수동침투고 나발이고 무지성 전술빨로 슈챔 찍는 4141 전술 <a class="u" href="https://www.youtube.com/watch?v=ypO576V_yXs" target="_blank" rel="noopener">youtube.com/watch?v=ypO576V_yXs</a></li>
+        <li id="src-Y2"><span class="sid">Y2</span><span class="sd">2026-10-17</span>축구왕 용돌이 — 랭킹 1,3,5위 공통점만 모았더니.. 미친 승률의 4231 전술 <a class="u" href="https://www.youtube.com/watch?v=SD8vLR_pTlY" target="_blank" rel="noopener">youtube.com/watch?v=SD8vLR_pTlY</a></li>
+        <li id="src-Y3"><span class="sid">Y3</span><span class="sd">2026-11-12</span>피파교수 김재디 — 새로운 개인전술 매커니즘, 4123 전술소개 <a class="u" href="https://www.youtube.com/watch?v=YlOHnkNpazg" target="_blank" rel="noopener">youtube.com/watch?v=YlOHnkNpazg</a></li>
+        <li id="src-Y4"><span class="sid">Y4</span><span class="sd">2026-11-07</span>곽준혁 KwakJunHyouk — [우승 전술] 곽준혁식 4-2-3-1 역대급 전술 완성 <a class="u" href="https://www.youtube.com/watch?v=i8edEp2PzZc" target="_blank" rel="noopener">youtube.com/watch?v=i8edEp2PzZc</a></li>
+        <li id="src-Y5"><span class="sid">Y5</span><span class="sd">2026-11-23</span>즐인권 — WONDER08, HOSEOK까지 다 잡고 우승한 KWAK 선수의 4-2-3-1 전술 <a class="u" href="https://www.youtube.com/watch?v=oN9RClFMjpY" target="_blank" rel="noopener">youtube.com/watch?v=oN9RClFMjpY</a></li>
+        <li id="src-Y6"><span class="sid">Y6</span><span class="sd">2026-10-11</span>즐인권 — 특성 리뉴얼 후 더 좋아진 4-2-3-1 전술 (SUBIN 선수) <a class="u" href="https://www.youtube.com/watch?v=3eIX7zGHuQo" target="_blank" rel="noopener">youtube.com/watch?v=3eIX7zGHuQo</a></li>
+        <li id="src-Y7"><span class="sid">Y7</span><span class="sd">2026-10-29</span>방배우 — 공수 밸런스 딱 좋은 슈챔 찍은 4231 전술 완성 <a class="u" href="https://www.youtube.com/watch?v=AhTCfH25CmQ" target="_blank" rel="noopener">youtube.com/watch?v=AhTCfH25CmQ</a></li>
+        <li id="src-Y8"><span class="sid">Y8</span><span class="sd">2026-10-09</span>방배우 — 요즘 두심 후퇴 빠빌이 핫하다길래 직접 써봤습니다 <a class="u" href="https://www.youtube.com/watch?v=3WY_u4Tqf50" target="_blank" rel="noopener">youtube.com/watch?v=3WY_u4Tqf50</a></li>
+        <li id="src-Y9"><span class="sid">Y9</span><span class="sd">2026-11-02</span>주간신보석 — 라브 아스널과 함께 돌아온 '티키타카 4-1-4-1 전술' <a class="u" href="https://www.youtube.com/watch?v=IpA1_kvnQBY" target="_blank" rel="noopener">youtube.com/watch?v=IpA1_kvnQBY</a></li>
+        <li id="src-Y10"><span class="sid">Y10</span><span class="sd">2026-10-23</span>지형 — 4231 전술 패스로만 풀어나가는 전개 과정과 풀백 오버랩 <a class="u" href="https://www.youtube.com/watch?v=nLr2jEm_VUU" target="_blank" rel="noopener">youtube.com/watch?v=nLr2jEm_VUU</a></li>
+        <li id="src-Y11"><span class="sid">Y11</span><span class="sd">2026-10-25</span>강준호 KangJunHo — 4222 전술 기본기 설정 + 심화 강의 <a class="u" href="https://www.youtube.com/watch?v=BW0S_hnQEfA" target="_blank" rel="noopener">youtube.com/watch?v=BW0S_hnQEfA</a></li>
+        <li id="src-Y12"><span class="sid">Y12</span><span class="sd">2026-11-24</span>불닭킴 — 일반인 키보드슈챔의 4222전술소개 2탄 <a class="u" href="https://www.youtube.com/watch?v=J5LEK6rN7Zc" target="_blank" rel="noopener">youtube.com/watch?v=J5LEK6rN7Zc</a></li>
+        <li id="src-Y13"><span class="sid">Y13</span><span class="sd">2026-11-21</span>지뉴는 외계인 — 크로스만 올렸는데 챔스 찍어버린 4222 전술 <a class="u" href="https://www.youtube.com/watch?v=nJOq8SHAtak" target="_blank" rel="noopener">youtube.com/watch?v=nJOq8SHAtak</a></li>
+        <li id="src-Y14"><span class="sid">Y14</span><span class="sd">2026-11-12</span>지뉴는 외계인 — 수동침투 없어도 미친듯이 자동침투하는 4222 전술 (WONDER08) <a class="u" href="https://www.youtube.com/watch?v=DMq5izgskmg" target="_blank" rel="noopener">youtube.com/watch?v=DMq5izgskmg</a></li>
+        <li id="src-Y15"><span class="sid">Y15</span><span class="sd">2026-10-03</span>지뉴는 외계인 — 선수들의 움직임이 미쳤습니다 42211 전술 <a class="u" href="https://www.youtube.com/watch?v=sTVIUgZWPrA" target="_blank" rel="noopener">youtube.com/watch?v=sTVIUgZWPrA</a></li>
+        <li id="src-Y16"><span class="sid">Y16</span><span class="sd">2026-11-19</span>강준호 KangJunHo — "헤딩 + 발리" 메타 크로스 전술 42211 <a class="u" href="https://www.youtube.com/watch?v=9CvgE7BsOTY" target="_blank" rel="noopener">youtube.com/watch?v=9CvgE7BsOTY</a></li>
+        <li id="src-Y17"><span class="sid">Y17</span><span class="sd">2026-10-28</span>즐인권 — 역습, 크로스, 중거리 슛까지 되는 전술 (유광 님 전술) <a class="u" href="https://www.youtube.com/watch?v=BXwdhDlw1KQ" target="_blank" rel="noopener">youtube.com/watch?v=BXwdhDlw1KQ</a></li>
+        <li id="src-Y18"><span class="sid">Y18</span><span class="sd">2026-11-19</span>즐인권 — 게임이 진짜 편해지는 4-1-4-1 전술 <a class="u" href="https://www.youtube.com/watch?v=TQ44QAOXkAc" target="_blank" rel="noopener">youtube.com/watch?v=TQ44QAOXkAc</a></li>
+        <li id="src-Y19"><span class="sid">Y19</span><span class="sd">2026-11-27</span>즐인권 — 그 4-2-3-1 전술! 제가 직접 써 봤습니다 <a class="u" href="https://www.youtube.com/watch?v=MjoXpKjJrZQ" target="_blank" rel="noopener">youtube.com/watch?v=MjoXpKjJrZQ</a></li>
+        <li id="src-Y20"><span class="sid">Y20</span><span class="sd">2026-11-27</span>FC교수님 — NEW 변형 4141 좌우 짝짝이 전술 <a class="u" href="https://www.youtube.com/watch?v=NgksNmPXgOE" target="_blank" rel="noopener">youtube.com/watch?v=NgksNmPXgOE</a></li>
+        <li id="src-Y21"><span class="sid">Y21</span><span class="sd">2026-11-24</span>강준호 KangJunHo — 속공 + 역습 4-2-3-1 메타 최고의 전술 (자막이 경기 중계라 수치 미인용) <a class="u" href="https://www.youtube.com/watch?v=NwhdgqzkCnk" target="_blank" rel="noopener">youtube.com/watch?v=NwhdgqzkCnk</a></li>
+        <li id="src-Y22"><span class="sid">Y22</span><span class="sd">2026-11-06</span>즐겜하자 — 당신이 공을 뺏기는 진짜 이유 [드리블 초급 강의] <a class="u" href="https://www.youtube.com/watch?v=F2KB5QSWuFI" target="_blank" rel="noopener">youtube.com/watch?v=F2KB5QSWuFI</a></li>
+        <li id="src-Y23"><span class="sid">Y23</span><span class="sd">2026-11-22</span>즐겜하자 — 개인기는 제발 이거만 외우세요 [드리블 중급 강의] <a class="u" href="https://www.youtube.com/watch?v=9tPthHtEoQY" target="_blank" rel="noopener">youtube.com/watch?v=9tPthHtEoQY</a></li>
+      </ol>
+      <h3 class="subsection">인벤</h3>
+      <ol class="srclist">
+        <li id="src-I1"><span class="sid">I1</span><span class="sd">2026-10-26</span>팁과노하우 · Squadno7 — [Awesome] 패스 미스? 자동화 선택의 문제입니다. <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/59034" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/59034</a></li>
+        <li id="src-I2"><span class="sid">I2</span><span class="sd">2026-11-10</span>자유게시판 — 수비전술 애매하게 밸런스하고 뒤로빼느니 아예 강한압박이 낫네 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8673525" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8673525</a></li>
+        <li id="src-I3"><span class="sid">I3</span><span class="sd">2026-11-28</span>자유게시판 — 전후반기 쌍슈챔 나도 전술 공유한다 (수치는 이미지) <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8677722" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8677722</a></li>
+        <li id="src-I4"><span class="sid">I4</span><span class="sd">2026-11-20</span>팁과노하우 · 축구왕드록바 — 공식경기 랭커 1,000명 팀컬러, 포메이션 정리 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/59055" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/59055</a></li>
+        <li id="src-I5"><span class="sid">I5</span><span class="sd">2026-11-16</span>팁과노하우 · 축구왕드록바 — 이번 주 공식경기 랭킹 정리 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/59053" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/59053</a></li>
+        <li id="src-I6"><span class="sid">I6</span><span class="sd">2026-11-09</span>팁과노하우 · Squadno7 — [Awesome] 편리함과 자유로움의 선택, 그것이 자동화다 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/59048" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/59048</a></li>
+        <li id="src-I7"><span class="sid">I7</span><span class="sd">2026-10-24</span>자유게시판 · 평경장 — 키보드 개인기안쓰고 챌린저 달성 Tip <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8668205" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8668205</a></li>
+        <li id="src-I8"><span class="sid">I8</span><span class="sd">2026-10-31</span>자유게시판 · 키에사 — 개인기 고자입니다. <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8670430" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8670430</a></li>
+        <li id="src-I9"><span class="sid">I9</span><span class="sd">2026-10-02</span>팁과노하우 · 새벽조련사 — 스피드스터 100% 활용법 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/58975" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/58975</a></li>
+        <li id="src-I10"><span class="sid">I10</span><span class="sd">2026-10-02</span>팁과노하우 · 홍냐 — 본가 유저가 본 스스 드리블 공략 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/58977" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/58977</a></li>
+        <li id="src-I11"><span class="sid">I11</span><span class="sd">2026-11-27</span>자유게시판 · 슬퍼용 — 코너킥 수비할 때 수비 커서 문제 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8677508" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8677508</a></li>
+        <li id="src-I12"><span class="sid">I12</span><span class="sd">2026-11-07</span>자유게시판 · 단호박라때 — 프리킥 동료부르기 지정 가능? <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8672650" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8672650</a></li>
+        <li id="src-I13"><span class="sid">I13</span><span class="sd">2026-11-10</span>자유게시판 · 퀘이드 — 요즘 초장거리스로인 개꿀잼임 <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3146/8673523" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3146/8673523</a></li>
+        <li id="src-I14"><span class="sid">I14</span><span class="sd">2026-10-12</span>팁과노하우 · Squadno7 — [Awesome] 스피드스터의 진정한 성능은 아날로그스프린트!! <a class="u" href="https://www.inven.co.kr/board/fifaonline4/3145/58983" target="_blank" rel="noopener">inven.co.kr/board/fifaonline4/3145/58983</a></li>
+      </ol>
+      <h3 class="subsection">fc-info</h3>
+      <ol class="srclist">
+        <li id="src-C1"><span class="sid">C1</span><span class="sd">2026-11-27 경</span>하뚜S2 전술 한번만 써주세요! <a class="u" href="https://fc-info.com/posts/52827" target="_blank" rel="noopener">fc-info.com/posts/52827</a></li>
+        <li id="src-C2"><span class="sid">C2</span><span class="sd">2026-11-14</span>원활한게임유저 — '긴 패스 선호' 특성에 관해 설명드립니다 <a class="u" href="https://fc-info.com/posts/51759" target="_blank" rel="noopener">fc-info.com/posts/51759</a></li>
+        <li id="src-C3"><span class="sid">C3</span><span class="sd">2026-10-07</span>잘하는걸못하게 — 압박 메타 대응 | 공격 4123·수비 442 자동 변형 42211 전술 <a class="u" href="https://fc-info.com/posts/48264" target="_blank" rel="noopener">fc-info.com/posts/48264</a></li>
+      </ol>
+      <h3 class="subsection">넥슨</h3>
+      <ol class="srclist">
+        <li id="src-N1"><span class="sid">N1</span><span class="sd">2026-11-10</span>공지 · 11월 라커룸 토크 13화 요약 <a class="u" href="https://fconline.nexon.com/news/notice/view?n4ArticleSN=6368" target="_blank" rel="noopener">fconline.nexon.com/news/notice/view?n4ArticleSN=6368</a></li>
+        <li id="src-N2"><span class="sid">N2</span><span class="sd">2026-11-24</span>공지 · 11/26(목) 정기점검 <a class="u" href="https://fconline.nexon.com/news/notice/view?n4ArticleSN=6387" target="_blank" rel="noopener">fconline.nexon.com/news/notice/view?n4ArticleSN=6387</a></li>
+        <li id="src-N3"><span class="sid">N3</span><span class="sd">2026-09-29</span>공지 · 9/30(수) 정기점검 <a class="u" href="https://fconline.nexon.com/news/notice/view?n4ArticleSN=6285" target="_blank" rel="noopener">fconline.nexon.com/news/notice/view?n4ArticleSN=6285</a></li>
+        <li id="src-N4"><span class="sid">N4</span><span class="sd">2026-10-21</span>PEAK · 블로거 껑이 — How to Use Practice Mode in FC Online: 4 Skill Moves <a class="u" href="https://peak.nexon.com/en/post/2819" target="_blank" rel="noopener">peak.nexon.com/en/post/2819</a></li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+  (function() {
+    const links = Array.from(document.querySelectorAll(".toc a"));
+    const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    function onScroll() {
+      let active = sections[0];
+      const y = window.scrollY + 140;
+      for (const s of sections) { if (s.offsetTop <= y) active = s; }
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + active.id));
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+<script src="/templates/assets/common.js"></script>
+<script src="/assets/js/page-header.js"></script>
+<script data-page-hash="JLNRJTT" src="/assets/js/page-footer.js"></script>
+</body>
+</html>
