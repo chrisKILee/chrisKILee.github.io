@@ -1,6 +1,6 @@
 # 부산 출발 일본 배편 가격 달력 (후쿠오카·시모노세키·오사카)
 
-화면: https://page.chrisnolja.dev/travel-watch/ferry/ — 노선 탭 3개(`#fukuoka`·`#shimonoseki`·`#osaka`). `index.html` + `render.js`가 JSON 두 개를 읽어 그린다.
+화면: https://page.chrisnolja.dev/travel-watch/ferry/ — 첫 화면은 전체 달력(`#all`, 날짜마다 후=후쿠오카·시=시모노세키 판매처 왕복가, 오=오사카 부산 출발 시각) + 노선 탭 3개(`#fukuoka`·`#shimonoseki`·`#osaka`). 카멜리아 공식 운임은 결제 가능 여부가 확인되지 않아 달력에서 빼고 후쿠오카 탭 「참고」에만 둔다. `index.html` + `render.js`가 JSON 두 개를 읽어 그린다.
 
 | 노선 | 배 | 부산 출발 | 현지 출발 | 가격 데이터 |
 |---|---|---|---|---|

@@ -70,7 +70,7 @@ def test_page_reads_both_json_files():
 
 def test_page_has_three_route_tabs_with_times():
     page = (HERE.parent / "index.html").read_text(encoding="utf-8")
-    for route in ("fukuoka", "shimonoseki", "osaka"):
+    for route in ("all", "fukuoka", "shimonoseki", "osaka"):
         assert f'id="r-{route}"' in page and f'href="#{route}"' in page
     for t in ("22:30", "12:30", "21:00", "19:45", "15:00", "16:00", "17:00"):
         assert t in page
@@ -87,3 +87,9 @@ def test_official_alert_needs_notify_flag(monkeypatch):
     monkeypatch.setenv("GCHAT_FERRY_WEBHOOK_URL", "https://example.invalid/hook")
     fw.maybe_alert([("busan_hakata", "2027-03-09", 6000)], notify=False, dry_run=False)
     assert sent == []
+
+
+def test_calendar_uses_route_letters_not_official_fares():
+    script = (HERE.parent / "render.js").read_text(encoding="utf-8")
+    assert '"후"' in script and '"시"' in script and '"오"' in script
+    assert '"부"' not in script and '"하"' not in script
