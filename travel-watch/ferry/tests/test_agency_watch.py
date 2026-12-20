@@ -1,0 +1,61 @@
+"""agency_watch 순수 로직 테스트 (브라우저 없이)."""
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+import agency_watch as aw  # noqa: E402
+
+TODAY = date(2026, 12, 20)
+
+
+def test_parse_date_label_variants():
+    assert aw.parse_date_label("2027-01-02\t(토)", TODAY) == date(2027, 1, 2)
+    assert aw.parse_date_label("2027-02-04(목)★설 연휴★", TODAY) == date(2027, 2, 4)
+    assert aw.parse_date_label("2027-02-08 (월)", TODAY) == date(2027, 2, 8)
+
+
+def test_parse_date_label_fixes_wrong_year_typo():
+    # 판매처 오타 '2026-01-08' → 앞뒤 맥락상 2027-01-08
+    assert aw.parse_date_label("2026-01-08(금) (품절)", TODAY) == date(2027, 1, 8)
+
+
+def test_parse_date_label_rejects_non_date():
+    assert aw.parse_date_label("◎ 출발날짜 (필수)", TODAY) is None
+
+
+def test_date_label_soldout_flag():
+    assert aw.is_soldout("2027-01-03(일) (품절)") is True
+    assert aw.is_soldout("2027-01-05(화)") is False
+
+
+def test_parse_options_block():
+    text = (
+        "◎ 일정선택 *\n◎ 일정선택 (필수)\n"
+        "A-1. 왕복승선권 2박3일(선내1박/현지1박)\n147,000원 (품절)\n"
+        "A-4. 왕복승선권 5박6일(선내1박/현지4박)\n162,000원\n"
+        "B. 부산출발 편도\n93,000원 (품절)\n"
+    )
+    opts = aw.parse_options(text)
+    assert opts == [
+        {"name": "A-1. 왕복승선권 2박3일(선내1박/현지1박)", "price": 147000, "soldout": True, "round": True},
+        {"name": "A-4. 왕복승선권 5박6일(선내1박/현지4박)", "price": 162000, "soldout": False, "round": True},
+        {"name": "B. 부산출발 편도", "price": 93000, "soldout": True, "round": False},
+    ]
+
+
+def test_cheapest_round_ignores_soldout_and_oneway():
+    opts = [
+        {"name": "A-1", "price": 99000, "soldout": True, "round": True},
+        {"name": "A-2", "price": 120000, "soldout": False, "round": True},
+        {"name": "B", "price": 50000, "soldout": False, "round": False},
+    ]
+    assert aw.cheapest_round(opts) == 120000
+    assert aw.cheapest_round([opts[0], opts[2]]) is None
+
+
+def test_agency_specials_use_median_of_available_round_trips():
+    mins = {"2027-01-05": 150000, "2027-01-06": 150000, "2027-01-07": 150000, "2027-01-12": 100000}
+    # 중앙값 150,000 × 0.75 = 112,500 이하
+    assert aw.find_specials(mins) == {"2027-01-12": 100000}

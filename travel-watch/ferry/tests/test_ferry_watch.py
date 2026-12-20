@@ -60,12 +60,20 @@ def test_best_round_trips_sorted_by_total_within_nights():
     assert all(1 <= (b - a).days <= 4 for a, b, _ in trips)
 
 
-def test_render_html_contains_calendar_prices_and_booking_links():
-    fares = {"busan_hakata": {"2027-03-02": 6000}, "hakata_busan": {"2027-03-04": 3500}}
-    specials = {"busan_hakata": {"2027-03-02": 6000}, "hakata_busan": {"2027-03-04": 3500}}
-    html = fw.render_html(fares, specials, trips=[], updated="2026-12-20 14:00")
-    assert "2027년 3월" in html
-    assert "6,000" in html and "3,500" in html
-    assert fw.BOOKING_URL in html and "search.naver.com" in html
-    assert 'class="special"' in html
-    assert "2026-12-20 14:00" in html
+def test_page_reads_both_json_files():
+    page = (HERE.parent / "index.html").read_text(encoding="utf-8")
+    assert "data.json" in page and "agency.json" in page
+    assert fw.BOOKING_URL in page
+
+
+def test_trips_serialize_to_iso_lists():
+    trips = [(date(2027, 3, 9), date(2027, 3, 10), 9500)]
+    assert fw.trips_json(trips) == [["2027-03-09", "2027-03-10", 9500]]
+
+
+def test_official_alert_needs_notify_flag(monkeypatch):
+    sent = []
+    monkeypatch.setattr(fw, "post_webhook", lambda url, text: sent.append(text))
+    monkeypatch.setenv("GCHAT_FERRY_WEBHOOK_URL", "https://example.invalid/hook")
+    fw.maybe_alert([("busan_hakata", "2027-03-09", 6000)], notify=False, dry_run=False)
+    assert sent == []
