@@ -17,7 +17,7 @@ export GCHAT_FERRY_WEBHOOK_URL
   if git -C "$REPO" diff --cached --quiet; then
     echo "$(date +%FT%R) 변경 없음"
   else
-    git -C "$REPO" commit -q -m "[chore] 뉴카멜리아 판매처 가격 갱신 $(date '+%F %R') KST"
+    git -C "$REPO" commit -q -m "[chore] 배편 판매처 가격 갱신(후쿠오카·시모노세키) $(date '+%F %R') KST"
     git -C "$REPO" push -q origin master || { git -C "$REPO" pull -q --rebase && git -C "$REPO" push -q origin master; } \
       && echo "$(date +%FT%R) push 완료" || echo "$(date +%FT%R) push 실패"
   fi

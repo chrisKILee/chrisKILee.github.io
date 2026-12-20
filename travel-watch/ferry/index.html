@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>부산↔후쿠오카 뉴카멜리아 가격 달력</title>
+<title>부산 출발 일본 배편 가격 달력</title>
 <style>
 :root {
   --ground: #F1F3F2; --surface: #FFFFFF; --ink: #14201F; --muted: #5B6866; --line: #D3DAD9;
@@ -61,6 +61,12 @@ summary { cursor: pointer; padding: 4px 0; }
 .agency.sold { color: var(--muted); font-weight: 400; text-decoration: line-through; }
 .agency.deal { background: var(--special-bg); color: var(--special-ink); padding: 0 3px; border-radius: 3px; }
 .small { font-size: 12.5px; color: var(--muted); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 8px 14px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.sched { background: var(--surface); border: 1px solid var(--line); margin-bottom: 8px; }
+.sched th { white-space: nowrap; }
+@media (max-width: 560px) { .sched td, .sched th { font-size: 13px; padding: 5px 4px; } .tabs a { padding: 6px 8px; font-size: 14px; } }
 </style>
 <script>
 (function () {
@@ -83,39 +89,94 @@ summary { cursor: pointer; padding: 4px 0; }
 <body>
 <button id="tt" class="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false"><span aria-hidden="true">☾</span></button>
 <main>
-<h1>부산↔후쿠오카 뉴카멜리아 가격 달력</h1>
+<h1>부산 출발 일본 배편 가격 달력</h1>
 <p class="sub" id="sub">불러오는 중…</p>
-<div class="links">
-  <a class="btn" href="https://www.natour.co.kr/shop_view/?idx=544" target="_blank" rel="noopener">나의여행에서 예약</a>
-  <a class="btn ghost" href="https://www.camellia-line.co.jp/rs/" target="_blank" rel="noopener">카멜리아 공식 예약</a>
-  <a class="btn ghost" href="https://search.naver.com/search.naver?query=%EB%B6%80%EC%82%B0+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EB%B0%B0" target="_blank" rel="noopener">네이버 가격비교</a>
-</div>
+<nav class="tabs" role="tablist">
+  <a href="#fukuoka" role="tab" data-tab="fukuoka">후쿠오카 · 뉴카멜리아</a>
+  <a href="#shimonoseki" role="tab" data-tab="shimonoseki">시모노세키 · 부관훼리</a>
+  <a href="#osaka" role="tab" data-tab="osaka">오사카 · 팬스타</a>
+</nav>
 
-<div class="grid2">
+<section class="route" id="r-fukuoka" data-route="fukuoka">
+  <table class="list sched"><thead><tr><th></th><th>출항</th><th>도착</th><th>운항</th></tr></thead><tbody>
+    <tr><th>부산 출발</th><td class="num">22:30</td><td class="num">다음 날 07:30 하카타</td><td>거의 매일(임시 일정 날은 다름)</td></tr>
+    <tr><th>하카타 출발</th><td class="num">12:30</td><td class="num">18:30 부산</td><td>거의 매일</td></tr>
+  </tbody></table>
+  <div class="links">
+    <a class="btn" href="https://www.natour.co.kr/shop_view/?idx=544" target="_blank" rel="noopener">나의여행에서 예약</a>
+    <a class="btn ghost" href="https://www.camellia-line.co.jp/rs/" target="_blank" rel="noopener">카멜리아 공식 예약</a>
+    <a class="btn ghost" href="https://search.naver.com/search.naver?query=%EB%B6%80%EC%82%B0+%ED%9B%84%EC%BF%A0%EC%98%A4%EC%B9%B4+%EB%B0%B0" target="_blank" rel="noopener">네이버 가격비교</a>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2 style="margin-top:0">판매처 왕복 최저가 (1인, 예약 가능한 날)</h2>
+      <table class="list"><thead><tr><th>부산 출발</th><th>왕복 최저</th></tr></thead><tbody class="agency-top"></tbody></table>
+      <p class="small">나의여행 판매가(세금·할증료 별도). 실제 구매 기준 가격입니다.</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">공식 운임 싼 왕복 조합 (어른 1인)</h2>
+      <table class="list"><thead><tr><th>부산 출발</th><th>하카타 출발</th><th>일정</th><th>합계</th></tr></thead><tbody id="trips"></tbody></table>
+      <p class="small">카멜리아라인 공식 운임(엔, 세금·할증료 별도). 공식 사이트 예약 가능 여부는 미확인.</p>
+    </div>
+  </div>
+  <p class="legend" style="margin-top:20px"><span class="agency">판</span> 판매처 왕복 최저가 · <span class="agency deal">판</span> 판매처 특가 · <span class="agency sold">품절</span> · 부·하 = 공식 편도(부산 출발·하카타 출발, 엔): <span class="special">특가</span> <span class="cheap">평소보다 쌈</span> <span class="normal">보통</span></p>
+  <div class="cal-wrap"></div>
+  <div class="card note"><ul>
+    <li>날짜를 누르면 판매처 상품(없으면 공식 예약 화면)이 열립니다. 날짜는 예약 화면에서 다시 고릅니다.</li>
+    <li>운임 외 별도(1인 편도): 부산 출발 유류할증료 14,000원(2027-01-01 예약분부터 17,000원)·항만세 6,000원(6세 미만 면제)·관광기금 1,000원(12세 미만 면제). 하카타 출발 유류할증료 1,400엔(→1,700엔)·터미널료 500엔·국제관광여객세 3,000엔.</li>
+    <li>공식 달력은 어른 운임만 보여 줍니다. 공식 정가(2등 편도): 어른 15,000엔 · 소인 7,500엔 · 유아 3,000엔.</li>
+    <li>판매처 상품은 구매 후 선사에 좌석을 다시 요청해 확정됩니다(좌석확정 안내 후 숙소 예약).</li>
+  </ul></div>
+</section>
+
+<section class="route" id="r-shimonoseki" data-route="shimonoseki" hidden>
+  <table class="list sched"><thead><tr><th></th><th>출항</th><th>도착</th><th>운항</th></tr></thead><tbody>
+    <tr><th>부산 출발</th><td class="num">21:00</td><td class="num">다음 날 07:45 시모노세키</td><td>매일 (수속 15:00~17:30)</td></tr>
+    <tr><th>시모노세키 출발</th><td class="num">19:45</td><td class="num">다음 날 08:00 부산</td><td>매일 (수속 15:30~18:00)</td></tr>
+  </tbody></table>
+  <div class="links">
+    <a class="btn" href="https://www.natour.co.kr/shop_view/?idx=254" target="_blank" rel="noopener">나의여행 예약(12~2월)</a>
+    <a class="btn" href="https://www.natour.co.kr/shop_view/?idx=997" target="_blank" rel="noopener">나의여행 예약(3월~)</a>
+    <a class="btn ghost" href="https://www.pukwan.co.kr/" target="_blank" rel="noopener">부관훼리 공식</a>
+    <a class="btn ghost" href="https://search.naver.com/search.naver?query=%EB%B6%80%EC%82%B0+%EC%8B%9C%EB%AA%A8%EB%85%B8%EC%84%B8%ED%82%A4+%EB%B0%B0%ED%8E%B8" target="_blank" rel="noopener">네이버 가격비교</a>
+  </div>
   <div class="card">
     <h2 style="margin-top:0">판매처 왕복 최저가 (1인, 예약 가능한 날)</h2>
-    <table class="list"><thead><tr><th>부산 출발</th><th>왕복 최저</th></tr></thead><tbody id="agency-top"></tbody></table>
-    <p class="small">나의여행 판매가(세금·할증료 별도). 실제 구매 기준 가격입니다.</p>
+    <table class="list"><thead><tr><th>부산 출발</th><th>왕복 최저</th></tr></thead><tbody class="agency-top"></tbody></table>
+    <p class="small">나의여행 판매가(세금·할증료 별도). 왕복은 선내 2박(가는 배·오는 배)입니다.</p>
+  </div>
+  <p class="legend" style="margin-top:20px"><span class="agency">판</span> 판매처 왕복 최저가 · <span class="agency deal">판</span> 특가(이 노선 중앙값의 75% 이하) · <span class="agency sold">품절</span></p>
+  <div class="cal-wrap"></div>
+  <div class="card note"><ul>
+    <li>공식 정가(편도): 2등 120,000원 · 1등 160,000원 · 디럭스 230,000원 · 스위트 340,000원(2026-10 자료).</li>
+    <li>날씨가 나쁘면 화물만 싣고 시간을 바꿔 운항하는 날이 있습니다(예: 2026-12-20). 출발 전 공식 공지를 확인하세요.</li>
+    <li>2027-02-01부터 시모노세키 출발 수속 시간이 바뀝니다(관부훼리 공지).</li>
+  </ul></div>
+</section>
+
+<section class="route" id="r-osaka" data-route="osaka" hidden>
+  <table class="list sched"><thead><tr><th></th><th>출항</th><th>도착</th><th>운항 요일</th></tr></thead><tbody>
+    <tr><th>부산 출발</th><td class="num">15:00</td><td class="num">다음 날 08:30 오사카</td><td>일요일</td></tr>
+    <tr><th>부산 출발</th><td class="num">16:00</td><td class="num">다음 날 09:00 오사카</td><td>화·목요일</td></tr>
+    <tr><th>오사카 출발</th><td class="num">17:00</td><td class="num">다음 날 10:00 부산</td><td>월·수·금요일</td></tr>
+  </tbody></table>
+  <div class="links">
+    <a class="btn" href="https://www.panstarcruise.com/" target="_blank" rel="noopener">팬스타크루즈 공식 예약</a>
+    <a class="btn ghost" href="https://www.panstarcruise.com/product/osaka/price" target="_blank" rel="noopener">요금 안내</a>
   </div>
   <div class="card">
-    <h2 style="margin-top:0">공식 운임 싼 왕복 조합 (어른 1인)</h2>
-    <table class="list"><thead><tr><th>부산 출발</th><th>하카타 출발</th><th>일정</th><th>합계</th></tr></thead><tbody id="trips"></tbody></table>
-    <p class="small">카멜리아라인 공식 운임(엔, 세금·할증료 별도). 공식 사이트 예약 가능 여부는 미확인.</p>
+    <h2 style="margin-top:0">공식 운임 (편도 1인, 석식·조식 포함)</h2>
+    <table class="list"><tbody>
+      <tr><td>인사이드(4인실)</td><td class="num">200,000원</td><td>왕복 400,000원</td></tr>
+      <tr><td>오션뷰(4인실)</td><td class="num">250,000원</td><td>왕복 500,000원</td></tr>
+      <tr><td>그룹(8인실)</td><td class="num">180,000원</td><td>왕복 360,000원</td></tr>
+      <tr><td>발코니 스위트(2인)</td><td class="num">500,000원</td><td>왕복 1,000,000원</td></tr>
+    </tbody></table>
+    <p class="small">판매처 승선권 상품이 없어 날짜별 가격은 모으지 않습니다(나의여행은 패키지만). 4인실을 가족끼리 쓰려면 빈 침대당 편도 100,000원. 유류할증료·부산 터미널이용료·관광진흥금 7,000원, 오사카 터미널 700엔·국제관광여객세 3,000엔 별도.</p>
   </div>
-</div>
-
-<p class="legend" style="margin-top:20px"><span class="agency">판</span> 판매처 왕복 최저가 · <span class="agency deal">판</span> 판매처 특가 · <span class="agency sold">품절</span> · 부·하 = 공식 편도(부산 출발·하카타 출발)<span class="unit-m"> — 판은 만 원, 부·하는 천 엔 단위</span> · <span class="special">특가</span> <span class="cheap">평소 이하</span> <span class="normal">보통</span></p>
-<div id="cal" data-official="data.json" data-agency="agency.json"></div>
-
-<div class="card note">
-<ul>
-  <li>날짜를 누르면 판매처 상품(없으면 공식 예약 화면)이 열립니다. 날짜는 예약 화면에서 다시 고릅니다.</li>
-  <li>공식 운항: 부산 22:30 출항 → 다음 날 07:30 하카타 / 하카타 12:30 출항 → 18:30 부산(임시 일정 날은 다름).</li>
-  <li>운임 외 별도(1인 편도): 부산 출발 유류할증료 14,000원(2027-01-01 예약분부터 17,000원)·항만세 6,000원(6세 미만 면제)·관광기금 1,000원(12세 미만 면제). 하카타 출발 유류할증료 1,400엔(1,700엔)·출국세 3,000엔(2세 미만 면제)·터미널료 어른 500엔/소인 250엔.</li>
-  <li>공식 달력은 어른 운임만 보여 줍니다. 공식 정가(2등 편도): 어른 15,000엔 · 소인 7,500엔 · 유아 3,000엔.</li>
-  <li>판매처 상품은 구매 후 선사에 좌석을 다시 요청해 확정됩니다(좌석확정 안내 후 숙소 예약).</li>
-</ul>
-</div>
+  <p class="legend" style="margin-top:20px"><span class="agency">부</span> 부산 출발일 · <span class="cheap">오</span> 오사카 출발일 (공식 운항 요일 기준, 실제 운항은 예약 화면에서 확인)</p>
+  <div class="cal-wrap"></div>
+</section>
 </main>
 <script src="render.js"></script>
 </body>

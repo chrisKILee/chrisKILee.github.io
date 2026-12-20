@@ -1,4 +1,4 @@
-"""뉴카멜리아 판매처(나의여행) 날짜·일정별 판매가 감시.
+"""부산 출발 일본 배편 판매처(나의여행) 날짜·일정별 판매가 감시 — 뉴카멜리아(후쿠오카)·부관훼리(시모노세키).
 
 나의여행 상품 페이지에서 출발날짜 옵션을 하나씩 골라 일정 옵션(왕복 n박·편도)의
 가격·품절 여부를 읽어 agency.json에 쓴다. 달력 페이지(index.html)가 이 파일을 읽어 보여 준다.
@@ -29,10 +29,14 @@ KST = timezone(timedelta(hours=9))
 SPECIAL_RATIO = 0.75
 ALERT_MAX = 15
 WEEKDAYS = "월화수목금토일"
+# 상품 번호 → (노선, 이름). 오사카(팬스타)는 판매처 승선권 상품이 없어 운항 요일·고정 운임만 화면에 둔다.
 PRODUCTS = {
-    "544": "나의여행 · 편도/왕복승선권",
-    "309": "나의여행 · 특별운항 왕복(선내 2박)",
+    "544": ("fukuoka", "나의여행 · 뉴카멜리아 편도/왕복승선권"),
+    "309": ("fukuoka", "나의여행 · 뉴카멜리아 특별운항 왕복(선내 2박)"),
+    "254": ("shimonoseki", "나의여행 · 부관훼리 편도/왕복승선권(연말·연휴)"),
+    "997": ("shimonoseki", "나의여행 · 부관훼리 편도/왕복승선권"),
 }
+ROUTE_NAMES = {"fukuoka": "뉴카멜리아(부산↔후쿠오카)", "shimonoseki": "부관훼리(부산↔시모노세키)"}
 SHOP_URL = "https://www.natour.co.kr/shop_view/?idx={idx}"
 DATE_RE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
 PRICE_RE = re.compile(r"^([\d,]+)원")
@@ -85,6 +89,23 @@ def find_specials(mins: dict, ratio: float = SPECIAL_RATIO) -> dict:
     return {d: p for d, p in mins.items() if p <= limit}
 
 
+def round_mins_by_route(products: dict) -> dict:
+    """{상품번호: 날짜별 데이터} → {노선: {날짜: 1인 왕복 최저가}}. 노선끼리 섞지 않는다."""
+    out = {}
+    for idx, dates in products.items():
+        route = PRODUCTS[idx][0]
+        mins = round_mins({idx: dates})
+        cur = out.setdefault(route, {})
+        for d, p in mins.items():
+            if d not in cur or p < cur[d]:
+                cur[d] = p
+    return {r: dict(sorted(m.items())) for r, m in out.items()}
+
+
+def specials_by_route(by_route: dict, ratio: float = SPECIAL_RATIO) -> dict:
+    return {r: find_specials(m, ratio) for r, m in by_route.items()}
+
+
 def new_alerts(specials: dict, notified: dict) -> list[tuple[str, int]]:
     return [(d, p) for d, p in sorted(specials.items()) if d not in notified or p < notified[d]]
 
@@ -99,8 +120,18 @@ def _toggle(page, i):
     page.wait_for_timeout(500)
 
 
+def _goto(page, url, tries=3):
+    for i in range(tries):  # 와이파이 전환 등 ERR_NETWORK_CHANGED는 잠깐 뒤 다시 시도
+        try:
+            return page.goto(url, timeout=60000, wait_until="domcontentloaded")
+        except Exception:
+            if i == tries - 1:
+                raise
+            page.wait_for_timeout(3000)
+
+
 def scrape_product(page, idx: str, today: date) -> dict:
-    page.goto(SHOP_URL.format(idx=idx), timeout=60000, wait_until="domcontentloaded")
+    _goto(page, SHOP_URL.format(idx=idx))
     page.wait_for_selector("#prod_options .dropdown-menu", state="attached", timeout=30000)
     labels = [t.strip() for t in _menu(page, 0).locator("a").all_text_contents() if t.strip()]
     dates = {}
@@ -154,13 +185,14 @@ def round_mins(products: dict) -> dict:
     return dict(sorted(mins.items()))
 
 
-def alert_text(alerts: list) -> str:
-    lines = ["🚢 뉴카멜리아 판매처 특가 (나의여행, 1인 왕복 최저가)"]
+def alert_text(alerts: list, route: str = "fukuoka") -> str:
+    lines = [f"🚢 {ROUTE_NAMES[route]} 판매처 특가 (나의여행, 1인 왕복 최저가)"]
     for d, p in alerts[:ALERT_MAX]:
         lines.append(f"• {d}({WEEKDAYS[date.fromisoformat(d).weekday()]}) 출발 {p:,}원")
     if len(alerts) > ALERT_MAX:
         lines.append(f"… 외 {len(alerts) - ALERT_MAX}일")
-    lines += [f"달력: {PAGE_URL}", "예약: " + SHOP_URL.format(idx="544")]
+    first = next(i for i, (r, _) in PRODUCTS.items() if r == route)
+    lines += [f"달력: {PAGE_URL}#{route}", "예약: " + SHOP_URL.format(idx=first)]
     return "\n".join(lines)
 
 
@@ -181,34 +213,42 @@ def main(argv=None) -> int:
     if not any(products.values()):
         print(f"{now:%Y-%m-%dT%H:%M} 판매처 조회 실패(빈 결과)")
         return 1
-    mins = round_mins(products)
-    specials = find_specials(mins)
+    by_route = round_mins_by_route(products)
+    specials = specials_by_route(by_route)
     data = {
         "updated": f"{now:%Y-%m-%d %H:%M} KST",
-        "products": {idx: {"name": PRODUCTS[idx], "url": SHOP_URL.format(idx=idx), "dates": dates}
+        "products": {idx: {"route": PRODUCTS[idx][0], "name": PRODUCTS[idx][1],
+                           "url": SHOP_URL.format(idx=idx), "dates": dates}
                      for idx, dates in products.items()},
-        "round_min": mins,
-        "specials": specials,
+        "routes": {r: {"round_min": by_route[r], "specials": specials.get(r, {})} for r in by_route},
     }
     OUT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         notified = json.loads(NOTIFIED_FILE.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         notified = {}
-    alerts = new_alerts(specials, notified)
+    if notified and all(isinstance(v, int) for v in notified.values()):  # 옛 형식(후쿠오카만)
+        notified = {"fukuoka": notified}
     n_dates = sum(len(v) for v in products.values())
-    print(f"{now:%Y-%m-%dT%H:%M} 판매처 날짜 {n_dates}개, 왕복 가능 {len(mins)}일, 특가 {len(specials)}일, 새 알림 {len(alerts)}건")
-    if not alerts:
-        return 0
-    text = alert_text(alerts)
     url = os.environ.get("GCHAT_FERRY_WEBHOOK_URL", "")
-    if args.dry_run or not url:
-        print(text if args.dry_run else "웹훅 없음 — 알림 생략:\n" + text)
-        return 0
-    post_webhook(url, text)
-    keep = {d: p for d, p in notified.items() if d >= now.date().isoformat()}
-    keep.update(dict(alerts))
-    NOTIFIED_FILE.write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
+    today = now.date().isoformat()
+    for route in by_route:
+        alerts = new_alerts(specials.get(route, {}), notified.get(route, {}))
+        print(f"{now:%Y-%m-%dT%H:%M} [{route}] 왕복 가능 {len(by_route[route])}일, "
+              f"특가 {len(specials.get(route, {}))}일, 새 알림 {len(alerts)}건")
+        if not alerts:
+            continue
+        text = alert_text(alerts, route)
+        if args.dry_run or not url:
+            print(text if args.dry_run else "웹훅 없음 — 알림 생략:\n" + text)
+            continue
+        post_webhook(url, text)
+        keep = {d: p for d, p in notified.get(route, {}).items() if d >= today}
+        keep.update(dict(alerts))
+        notified[route] = keep
+    print(f"{now:%Y-%m-%dT%H:%M} 판매처 날짜 {n_dates}개")
+    if not args.dry_run and url:
+        NOTIFIED_FILE.write_text(json.dumps(notified, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

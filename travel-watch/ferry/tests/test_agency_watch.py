@@ -59,3 +59,26 @@ def test_agency_specials_use_median_of_available_round_trips():
     mins = {"2027-01-05": 150000, "2027-01-06": 150000, "2027-01-07": 150000, "2027-01-12": 100000}
     # 중앙값 150,000 × 0.75 = 112,500 이하
     assert aw.find_specials(mins) == {"2027-01-12": 100000}
+
+
+def test_products_cover_three_routes_shimonoseki_included():
+    routes = {r for r, _ in aw.PRODUCTS.values()}
+    assert {"fukuoka", "shimonoseki"} <= routes
+    assert aw.PRODUCTS["254"][0] == "shimonoseki" and aw.PRODUCTS["997"][0] == "shimonoseki"
+
+
+def test_round_mins_by_route_keeps_routes_apart():
+    opt = lambda p: {"options": [{"name": "A", "price": p, "soldout": False, "round": True}], "soldout": False}
+    products = {"544": {"2027-03-02": opt(150000)}, "997": {"2027-03-02": opt(89000)}, "254": {"2027-01-05": opt(95000)}}
+    by = aw.round_mins_by_route(products)
+    assert by == {"fukuoka": {"2027-03-02": 150000}, "shimonoseki": {"2027-01-05": 95000, "2027-03-02": 89000}}
+
+
+def test_specials_are_judged_within_each_route():
+    by = {"fukuoka": {"a": 150000, "b": 150000, "c": 100000}, "shimonoseki": {"a": 89000, "b": 89000, "c": 89000}}
+    sp = aw.specials_by_route(by)
+    assert sp == {"fukuoka": {"c": 100000}, "shimonoseki": {}}
+
+
+def test_alert_text_names_route():
+    assert "시모노세키" in aw.alert_text([("2027-03-02", 66000)], "shimonoseki")

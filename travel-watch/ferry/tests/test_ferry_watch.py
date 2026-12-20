@@ -62,8 +62,18 @@ def test_best_round_trips_sorted_by_total_within_nights():
 
 def test_page_reads_both_json_files():
     page = (HERE.parent / "index.html").read_text(encoding="utf-8")
-    assert "data.json" in page and "agency.json" in page
+    script = (HERE.parent / "render.js").read_text(encoding="utf-8")
+    assert 'src="render.js"' in page
+    assert "data.json" in script and "agency.json" in script
     assert fw.BOOKING_URL in page
+
+
+def test_page_has_three_route_tabs_with_times():
+    page = (HERE.parent / "index.html").read_text(encoding="utf-8")
+    for route in ("fukuoka", "shimonoseki", "osaka"):
+        assert f'id="r-{route}"' in page and f'href="#{route}"' in page
+    for t in ("22:30", "12:30", "21:00", "19:45", "15:00", "16:00", "17:00"):
+        assert t in page
 
 
 def test_trips_serialize_to_iso_lists():
