@@ -98,3 +98,14 @@ def test_official_fares_only_in_their_own_tab():
     official = script[script.index("function drawOfficial"):script.index("function drawOsaka")]
     rest = script.replace(official, "")
     assert '"부"' in official and '"부"' not in rest and '"하"' not in rest
+
+
+def test_render_nights_filter_js():
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        import pytest
+        pytest.skip("node 없음")
+    r = subprocess.run([node, str(HERE / "test_render_nights.cjs")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

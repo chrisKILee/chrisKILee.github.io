@@ -13,6 +13,7 @@
 | `data.json` | `ferry_watch.py` · Claude 클라우드 예약 작업(trig_01H1qAbM1VAMKedrvTZrkCJD) | 09·21시 | 카멜리아라인 공식 최저가 달력(어른 1인 편도, 엔) 7개월치 + 싼 왕복 조합 |
 | `agency.json` | `agency_watch.py` · 로컬 PC cron(`run_local.sh`) | 08:30·20:30 | 판매처(나의여행) 노선별 날짜·일정별 판매가·품절. `products[idx].route`, `routes[노선].round_min·specials` |
 
+- **일정 선택**: 판매처 달력은 고른 현지 숙박 수(무박~4박, 기본 2박, 브라우저에 기억)의 왕복가만 보여 준다. 옵션 이름 「현지N박/현지무박」으로 가른다(배에서 자는 밤은 별도). 화면의 특가도 같은 노선·같은 일정 중앙값 기준. 필터 테스트: `node tests/test_render_nights.cjs`(pytest에서도 실행)
 - **알림은 판매처 기준, 노선별로**: 날짜별 왕복 최저가가 그 노선 중앙값의 75% 이하로 새로 생기거나 더 내려가면 Google Chat 웹훅(`GCHAT_FERRY_WEBHOOK_URL`). 공식 운임 알림은 `ferry_watch.py --notify`일 때만(기본 꺼짐).
 - 나의여행은 해외 IP를 막아 클라우드에서 못 읽는다 → 판매처는 로컬 PC에서만. 네이버 스마트스토어는 자동 접속을 차단해 대상에서 뺐다.
 - 두 쪽이 서로 다른 파일만 커밋하므로 push가 충돌하지 않는다.

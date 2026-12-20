@@ -31,28 +31,39 @@
   function md(iso) { return iso.slice(5).replace("-", "/") + "(" + wd(iso) + ")"; }
   function isoOf(y, m, d) { return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
 
-  // 노선별 날짜 정보: {route: {date: {min, url, soldout}}}
-  function agencyByRoute(ag) {
+  // 옵션 이름의 현지 숙박 수: "왕복승선권 3박4일(선내1박/현지2박)" → 2, "현지무박" → 0
+  function localNights(name) {
+    var m = /현지\s*(무|\d+)\s*박/.exec(name || "");
+    return m ? (m[1] === "무" ? 0 : Number(m[1])) : null;
+  }
+  // 노선별 날짜 정보: {route: {date: {min, url, soldout, name}}}. nights가 null이면 일정 무관 최저가.
+  function agencyByRoute(ag, nights) {
     var out = {};
     if (!ag) return out;
     Object.keys(ag.products || {}).forEach(function (idx) {
       var p = ag.products[idx], route = p.route || "fukuoka", byDate = out[route] || (out[route] = {});
       Object.keys(p.dates).forEach(function (d) {
-        var v = p.dates[d], cur = byDate[d] || { min: null, url: p.url, soldout: true };
+        var v = p.dates[d], cur = byDate[d], seen = v.soldout && !v.options.length;  // 날짜 자체 품절
         v.options.forEach(function (o) {
-          if (!o.round || o.soldout) return;
+          if (!o.round || (nights !== null && localNights(o.name) !== nights)) return;
+          seen = true;
+          if (o.soldout) return;
+          cur = cur || { min: null, url: p.url, soldout: true };
           cur.soldout = false;
-          if (cur.min === null || o.price < cur.min) { cur.min = o.price; cur.url = p.url; }
+          if (cur.min === null || o.price < cur.min) { cur.min = o.price; cur.url = p.url; cur.name = o.name; }
         });
-        byDate[d] = cur;
+        if (!cur && seen) cur = { min: null, url: p.url, soldout: true };
+        if (cur) byDate[d] = cur;
       });
     });
     return out;
   }
-  function specialsOf(ag, route) {
-    if (!ag) return {};
-    if (ag.routes && ag.routes[route]) return ag.routes[route].specials || {};
-    return route === "fukuoka" ? (ag.specials || {}) : {};  // 옛 형식
+  // 특가 = 그 노선·그 일정의 예약 가능한 날 중앙값 × 0.75 이하 (agency_watch.py와 같은 기준)
+  function specialsFor(byDate) {
+    var ps = Object.keys(byDate).filter(function (d) { return !byDate[d].soldout; }).map(function (d) { return byDate[d].min; });
+    var lim = ps.length ? median(ps) * 0.75 : 0, out = {};
+    Object.keys(byDate).forEach(function (d) { if (!byDate[d].soldout && byDate[d].min <= lim) out[d] = byDate[d].min; });
+    return out;
   }
 
   function fareSpan(label, price, cls, shortText, href) {
@@ -65,9 +76,11 @@
     return s;
   }
   function agencySpan(route, a, special, linked) {
-    var r = ROUTE[route], href = linked ? a.url : null;
+    var r = ROUTE[route], href = linked ? a.url : null, s;
     if (a.soldout) return fareSpan(r[0], "품절", "sold", "품절", href);
-    return fareSpan(r[0], won(a.min) + "원", special ? "deal" : r[1], (a.min / 10000).toFixed(1), href);
+    s = fareSpan(r[0], won(a.min) + "원", special ? "deal" : r[1], (a.min / 10000).toFixed(1), href);
+    if (a.name) s.title = a.name.replace(/^[A-Z]-?\d*\.\s*/, "");
+    return s;
   }
   function osakaSpans(iso, withReturn) {
     var dow = new Date(iso + "T00:00:00").getDay(), out = [];
@@ -140,7 +153,7 @@
   }
 
   function drawFukuoka(off, ag, agRaw) {
-    var sec = document.getElementById("r-fukuoka"), byDate = ag.fukuoka || {}, sp = specialsOf(agRaw, "fukuoka");
+    var sec = document.getElementById("r-fukuoka"), byDate = ag.fukuoka || {}, sp = specialsFor(ag.fukuoka || {});
     fillTop(sec, byDate, sp);
     var keys = {};
     Object.keys(byDate).forEach(function (d) { keys[d.slice(0, 7)] = 1; });
@@ -151,7 +164,7 @@
   }
 
   function drawShimonoseki(ag, agRaw) {
-    var sec = document.getElementById("r-shimonoseki"), byDate = ag.shimonoseki || {}, sp = specialsOf(agRaw, "shimonoseki");
+    var sec = document.getElementById("r-shimonoseki"), byDate = ag.shimonoseki || {}, sp = specialsFor(ag.shimonoseki || {});
     fillTop(sec, byDate, sp);
     var keys = {};
     Object.keys(byDate).forEach(function (d) { keys[d.slice(0, 7)] = 1; });
@@ -169,7 +182,7 @@
   function drawAll(ag, agRaw) {
     var sec = document.getElementById("r-all"), keys = {}, today = todayIso(), sp = {};
     ["fukuoka", "shimonoseki"].forEach(function (r) {
-      sp[r] = specialsOf(agRaw, r);
+      sp[r] = specialsFor(ag[r] || {});
       Object.keys(ag[r] || {}).forEach(function (d) { if (d >= today) keys[d.slice(0, 7)] = 1; });
     });
     var months = Object.keys(keys).sort(), last = months.length ? months[months.length - 1] : today.slice(0, 7);
@@ -233,18 +246,43 @@
     if (!document.getElementById("r-" + want)) want = "all";
     document.querySelectorAll("section.route").forEach(function (s) { s.hidden = s.dataset.route !== want; });
     document.querySelectorAll(".tabs a").forEach(function (a) { a.setAttribute("aria-selected", String(a.dataset.tab === want)); });
+    document.querySelector(".nights").hidden = want === "osaka" || want === "official";
   }
   window.addEventListener("hashchange", showTab);
   showTab();
 
+  // 일정(현지 숙박 수) 선택 — 판매처 달력 3개(전체·후쿠오카·시모노세키)에 적용, 선택은 기억한다
+  function savedNights() {
+    var v = null;
+    try { v = localStorage.getItem("ferryNights"); } catch (e) {}
+    return v === null ? "2" : v;
+  }
+  function drawAgency(agRaw, key) {
+    var ag = agencyByRoute(agRaw, key === "any" ? null : Number(key));
+    ["r-all", "r-fukuoka", "r-shimonoseki"].forEach(function (id) {
+      var sec = document.getElementById(id);
+      sec.querySelector(".cal-wrap").textContent = "";
+      var tb = sec.querySelector(".agency-top");
+      if (tb) tb.textContent = "";
+    });
+    drawAll(ag, agRaw);
+    drawFukuoka(null, ag, agRaw);
+    drawShimonoseki(ag, agRaw);
+    document.querySelectorAll(".nights button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.n === key)); });
+  }
+
   Promise.all([get("data.json"), get("agency.json")]).then(function (res) {
-    var off = res[0], agRaw = res[1], ag = agencyByRoute(agRaw);
+    var off = res[0], agRaw = res[1];
     document.getElementById("sub").textContent =
       "판매처 갱신 " + (agRaw ? agRaw.updated : "없음") + " · 뉴카멜리아 공식 운임 갱신 " + (off ? off.updated : "없음") +
       " · 판매처는 1인 왕복(원, 세금 별도)";
-    drawAll(ag, agRaw);
-    drawFukuoka(off, ag, agRaw);
-    drawShimonoseki(ag, agRaw);
+    drawAgency(agRaw, savedNights());
+    document.querySelector(".nights").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-n]");
+      if (!b) return;
+      try { localStorage.setItem("ferryNights", b.dataset.n); } catch (e2) {}
+      drawAgency(agRaw, b.dataset.n);
+    });
     drawOsaka();
     drawOfficial(off);
   });
