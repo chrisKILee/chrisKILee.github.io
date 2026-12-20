@@ -1,0 +1,71 @@
+"""ferry_watch 순수 로직 테스트 (네트워크 없이)."""
+import sys
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+
+import ferry_watch as fw  # noqa: E402
+
+
+def test_parse_calendar_reads_date_and_yen_price():
+    html = (HERE / "fixture_calendar.html").read_text(encoding="utf-8")
+    fares = fw.parse_calendar(html)
+    assert fares[date(2026, 12, 24)] == 13500
+    assert fares[date(2026, 12, 26)] == 6000
+    assert date(2026, 12, 28) not in fares  # 운항 없음(disabled)
+    assert len(fares) == 5
+
+
+def test_parse_calendar_empty_month_returns_empty():
+    assert fw.parse_calendar("<table></table>") == {}
+
+
+def test_specials_are_dates_at_or_below_half_of_median():
+    fares = {date(2027, 3, d): p for d, p in [(1, 13500), (2, 13500), (3, 13500), (4, 6000), (5, 8000)]}
+    # 중앙값 13,500 → 기준 10,125(75%) 이하만 특가
+    assert fw.find_specials(fares) == {date(2027, 3, 4): 6000, date(2027, 3, 5): 8000}
+
+
+def test_alert_text_caps_long_lists():
+    alerts = [("hakata_busan", f"2027-06-{d:02d}", 3500) for d in range(1, 26)]
+    text = fw.alert_text(alerts)
+    assert "외 10일" in text and text.count("•") == 15
+
+
+def test_specials_empty_when_no_fares():
+    assert fw.find_specials({}) == {}
+
+
+def test_new_alerts_skip_already_notified_same_or_lower_price():
+    specials = {"busan_hakata": {"2027-03-04": 6000, "2027-03-09": 6000}}
+    notified = {"busan_hakata": {"2027-03-04": 6000}}
+    assert fw.new_alerts(specials, notified) == [("busan_hakata", "2027-03-09", 6000)]
+
+
+def test_new_alerts_fire_again_when_price_drops_further():
+    specials = {"hakata_busan": {"2027-04-06": 3500}}
+    notified = {"hakata_busan": {"2027-04-06": 6000}}
+    assert fw.new_alerts(specials, notified) == [("hakata_busan", "2027-04-06", 3500)]
+
+
+def test_best_round_trips_sorted_by_total_within_nights():
+    out_f = {date(2027, 3, 2): 6000, date(2027, 3, 9): 6000, date(2027, 3, 10): 13500}
+    back_f = {date(2027, 3, 4): 6000, date(2027, 3, 10): 3500, date(2027, 3, 20): 3500}
+    trips = fw.best_round_trips(out_f, back_f, nights=(1, 2, 3, 4), limit=3)
+    # 부산 출발 → 다음 날 아침 하카타 도착이므로 박수는 '하카타 출발일 - 부산 출발일'
+    assert trips[0] == (date(2027, 3, 9), date(2027, 3, 10), 9500)
+    assert trips[1] == (date(2027, 3, 2), date(2027, 3, 4), 12000)
+    assert all(1 <= (b - a).days <= 4 for a, b, _ in trips)
+
+
+def test_render_html_contains_calendar_prices_and_booking_links():
+    fares = {"busan_hakata": {"2027-03-02": 6000}, "hakata_busan": {"2027-03-04": 3500}}
+    specials = {"busan_hakata": {"2027-03-02": 6000}, "hakata_busan": {"2027-03-04": 3500}}
+    html = fw.render_html(fares, specials, trips=[], updated="2026-12-20 14:00")
+    assert "2027년 3월" in html
+    assert "6,000" in html and "3,500" in html
+    assert fw.BOOKING_URL in html and "search.naver.com" in html
+    assert 'class="special"' in html
+    assert "2026-12-20 14:00" in html
