@@ -2,6 +2,7 @@
 // data.json(뉴카멜리아 공식 운임, 클라우드 갱신) + agency.json(판매처, 로컬 PC 갱신) + 오사카 운항 요일(고정).
 (function () {
   "use strict";
+  var OFFICIAL_URL = "https://www.camellia-line.co.jp/rs/";
   var ROUTE = { fukuoka: ["후", "rf"], shimonoseki: ["시", "rs"] };
   var PANSTAR_URL = "https://www.panstarcruise.com/";
   var WD = "일월화수목금토";
@@ -21,6 +22,11 @@
     return e;
   }
   function won(n) { return n.toLocaleString("ko-KR"); }
+  function median(arr) {
+    if (!arr.length) return null;
+    var s = arr.slice().sort(function (a, b) { return a - b; }), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
   function wd(iso) { return WD[new Date(iso + "T00:00:00").getDay()]; }
   function md(iso) { return iso.slice(5).replace("-", "/") + "(" + wd(iso) + ")"; }
   function isoOf(y, m, d) { return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
@@ -136,11 +142,6 @@
   function drawFukuoka(off, ag, agRaw) {
     var sec = document.getElementById("r-fukuoka"), byDate = ag.fukuoka || {}, sp = specialsOf(agRaw, "fukuoka");
     fillTop(sec, byDate, sp);
-    var tt = document.getElementById("trips");
-    ((off && off.trips) || []).forEach(function (t) {
-      var nights = Math.round((new Date(t[1]) - new Date(t[0])) / 86400000);
-      tt.appendChild(trOf([md(t[0]) + " 밤", md(t[1]) + " 낮", nights + "박", won(t[2]) + "엔"]));
-    });
     var keys = {};
     Object.keys(byDate).forEach(function (d) { keys[d.slice(0, 7)] = 1; });
     drawMonths(sec.querySelector(".cal-wrap"), keys, function (iso) {
@@ -189,6 +190,32 @@
     });
   }
 
+  // 카멜리아 공식 운임(결제 가능 여부 미확인) — 별도 탭
+  function drawOfficial(off) {
+    var sec = document.getElementById("r-official"), wrap = sec.querySelector(".cal-wrap");
+    if (!off) { wrap.appendChild(el("p", "small", "공식 운임 데이터가 아직 없습니다.")); return; }
+    var tt = document.getElementById("trips");
+    (off.trips || []).forEach(function (t) {
+      var nights = Math.round((new Date(t[1]) - new Date(t[0])) / 86400000);
+      tt.appendChild(trOf([md(t[0]) + " 밤", md(t[1]) + " 낮", nights + "박", won(t[2]) + "엔"]));
+    });
+    var medians = {}, keys = {};
+    Object.keys(off.fares).forEach(function (k) {
+      medians[k] = median(Object.keys(off.fares[k]).map(function (d) { return off.fares[k][d]; }));
+      Object.keys(off.fares[k]).forEach(function (d) { keys[d.slice(0, 7)] = 1; });
+    });
+    drawMonths(wrap, keys, function (iso) {
+      var items = [];
+      [["busan_hakata", "부"], ["hakata_busan", "하"]].forEach(function (pair) {
+        var p = off.fares[pair[0]][iso];
+        if (p == null) return;
+        var special = off.specials[pair[0]] && off.specials[pair[0]][iso] != null;
+        items.push(fareSpan(pair[1], won(p) + "엔", special ? "special" : (p <= medians[pair[0]] ? "cheap" : "normal"), (p / 1000).toFixed(1)));
+      });
+      return { items: items, url: OFFICIAL_URL, title: iso + " 공식 예약" };
+    });
+  }
+
   function drawOsaka() {
     var sec = document.getElementById("r-osaka"), now = new Date(), keys = {}, today = todayIso();
     for (var i = 0; i < OSAKA_MONTHS; i++) {
@@ -219,5 +246,6 @@
     drawFukuoka(off, ag, agRaw);
     drawShimonoseki(ag, agRaw);
     drawOsaka();
+    drawOfficial(off);
   });
 })();

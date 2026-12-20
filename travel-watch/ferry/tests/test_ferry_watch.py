@@ -89,7 +89,12 @@ def test_official_alert_needs_notify_flag(monkeypatch):
     assert sent == []
 
 
-def test_calendar_uses_route_letters_not_official_fares():
+def test_official_fares_only_in_their_own_tab():
+    page = (HERE.parent / "index.html").read_text(encoding="utf-8")
     script = (HERE.parent / "render.js").read_text(encoding="utf-8")
+    assert 'id="r-official"' in page and 'href="#official"' in page
     assert '"후"' in script and '"시"' in script and '"오"' in script
-    assert '"부"' not in script and '"하"' not in script
+    # 부·하(공식 편도) 표시는 drawOfficial 안에서만 쓴다
+    official = script[script.index("function drawOfficial"):script.index("function drawOsaka")]
+    rest = script.replace(official, "")
+    assert '"부"' in official and '"부"' not in rest and '"하"' not in rest
