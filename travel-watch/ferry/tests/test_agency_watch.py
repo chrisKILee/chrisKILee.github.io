@@ -82,3 +82,22 @@ def test_specials_are_judged_within_each_route():
 
 def test_alert_text_names_route():
     assert "시모노세키" in aw.alert_text([("2027-03-02", 66000)], "shimonoseki")
+
+
+def test_local_nights_parses_option_names():
+    assert aw.local_nights("A-2. 왕복승선권 3박4일(선내1박/현지2박)") == 2
+    assert aw.local_nights("A-1. 왕복승선권 2박3일(현지무박/선내2박)") == 0
+    assert aw.local_nights("B. 부산출발 편도") is None
+
+
+def test_alert_basis_is_local_two_nights():
+    opts = [
+        {"name": "A-1. 왕복 2박3일(현지무박/선내2박)", "price": 89000, "soldout": False, "round": True},
+        {"name": "A-3. 왕복 4박5일(현지2박/선내2박)", "price": 120000, "soldout": False, "round": True},
+    ]
+    assert aw.cheapest_round(opts) == 89000                      # 일정 무관(화면 데이터용)
+    assert aw.cheapest_round(opts, aw.ALERT_NIGHTS) == 120000    # 알림 기준 = 현지 2박
+    products = {"997": {"2027-03-02": {"soldout": False, "options": opts},
+                        "2027-03-03": {"soldout": False, "options": opts[:1]}}}
+    by = aw.round_mins_by_route(products, aw.ALERT_NIGHTS)
+    assert by == {"shimonoseki": {"2027-03-02": 120000}}        # 2박 상품 없는 날은 빠짐

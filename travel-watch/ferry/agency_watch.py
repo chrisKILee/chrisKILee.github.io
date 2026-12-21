@@ -77,8 +77,22 @@ def parse_options(text: str) -> list[dict]:
     return out
 
 
-def cheapest_round(opts: list[dict]) -> int | None:
-    prices = [o["price"] for o in opts if o["round"] and not o["soldout"]]
+ALERT_NIGHTS = 2  # 특가 알림은 현지 2박 일정 기준(화면 기본값과 같음)
+NIGHTS_RE = re.compile(r"현지\s*(무|\d+)\s*박")
+
+
+def local_nights(name: str) -> int | None:
+    """옵션 이름의 현지 숙박 수. 「현지무박」=0, 표시가 없으면 None."""
+    m = NIGHTS_RE.search(name)
+    if not m:
+        return None
+    return 0 if m.group(1) == "무" else int(m.group(1))
+
+
+def cheapest_round(opts: list[dict], nights: int | None = None) -> int | None:
+    """왕복 최저가. nights를 주면 그 현지 숙박 수 일정만 본다."""
+    prices = [o["price"] for o in opts if o["round"] and not o["soldout"]
+              and (nights is None or local_nights(o["name"]) == nights)]
     return min(prices) if prices else None
 
 
@@ -89,12 +103,12 @@ def find_specials(mins: dict, ratio: float = SPECIAL_RATIO) -> dict:
     return {d: p for d, p in mins.items() if p <= limit}
 
 
-def round_mins_by_route(products: dict) -> dict:
+def round_mins_by_route(products: dict, nights: int | None = None) -> dict:
     """{상품번호: 날짜별 데이터} → {노선: {날짜: 1인 왕복 최저가}}. 노선끼리 섞지 않는다."""
     out = {}
     for idx, dates in products.items():
         route = PRODUCTS[idx][0]
-        mins = round_mins({idx: dates})
+        mins = round_mins({idx: dates}, nights)
         cur = out.setdefault(route, {})
         for d, p in mins.items():
             if d not in cur or p < cur[d]:
@@ -175,18 +189,18 @@ def scrape_all(today: date) -> dict:
 
 
 # ── 알림·저장 ──────────────────────────────────────────────
-def round_mins(products: dict) -> dict:
+def round_mins(products: dict, nights: int | None = None) -> dict:
     mins = {}
     for dates in products.values():
         for d, v in dates.items():
-            c = cheapest_round(v["options"])
+            c = cheapest_round(v["options"], nights)
             if c is not None and (d not in mins or c < mins[d]):
                 mins[d] = c
     return dict(sorted(mins.items()))
 
 
 def alert_text(alerts: list, route: str = "fukuoka") -> str:
-    lines = [f"🚢 {ROUTE_NAMES[route]} 판매처 특가 (나의여행, 1인 왕복 최저가)"]
+    lines = [f"🚢 {ROUTE_NAMES[route]} 판매처 특가 (나의여행, 현지 {ALERT_NIGHTS}박 일정 1인 왕복가)"]
     for d, p in alerts[:ALERT_MAX]:
         lines.append(f"• {d}({WEEKDAYS[date.fromisoformat(d).weekday()]}) 출발 {p:,}원")
     if len(alerts) > ALERT_MAX:
@@ -213,13 +227,14 @@ def main(argv=None) -> int:
     if not any(products.values()):
         print(f"{now:%Y-%m-%dT%H:%M} 판매처 조회 실패(빈 결과)")
         return 1
-    by_route = round_mins_by_route(products)
+    by_route = round_mins_by_route(products, ALERT_NIGHTS)
     specials = specials_by_route(by_route)
     data = {
         "updated": f"{now:%Y-%m-%d %H:%M} KST",
         "products": {idx: {"route": PRODUCTS[idx][0], "name": PRODUCTS[idx][1],
                            "url": SHOP_URL.format(idx=idx), "dates": dates}
                      for idx, dates in products.items()},
+        "alert_nights": ALERT_NIGHTS,
         "routes": {r: {"round_min": by_route[r], "specials": specials.get(r, {})} for r in by_route},
     }
     OUT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
