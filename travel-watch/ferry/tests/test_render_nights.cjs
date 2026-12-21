@@ -27,3 +27,19 @@ assert.strictEqual(two["2027-03-05"].soldout, true);         // 날짜 자체 �
 assert.strictEqual(agencyByRoute(ag, null).shimonoseki["2027-03-02"].min, 89000);  // 일정 무관 최저
 assert.deepStrictEqual(specialsFor({ a: { min: 100 }, b: { min: 100 }, c: { min: 70 } }), { c: 70 });
 console.log("render nights tests ok");
+
+// 팬스타(오사카) — panstar.json이 있으면 실제 운항·잔여, 없으면 요일표
+var OSAKA = eval("(" + src.match(/var OSAKA = (\{[^\n]*\});/)[1] + ")");
+var OSAKA_FARE = Number(src.match(/var OSAKA_FARE = (\d+);/)[1]);
+const osakaDay = eval("(" + pick("osakaDay").replace("function osakaDay", "function") + ")");
+const ps = { busan: {
+  "2026-12-22": { time: "16:00", closed: false, inside: { fare: "일반", adult: 200000, child: 100000, left: 1 }, ocean: null },
+  "2026-12-24": { time: "16:00", closed: false, inside: null, ocean: null },
+  "2026-12-27": { time: "15:00", closed: true, inside: { fare: "할인", adult: 149000, child: 74500, left: 2 }, ocean: null } } };
+assert.strictEqual(osakaDay(ps, "busan", "2026-12-22").adult, 200000);
+assert.strictEqual(osakaDay(ps, "busan", "2026-12-24").soldout, true);       // 인사이드 없음 = 품절
+assert.strictEqual(osakaDay(ps, "busan", "2026-12-27").soldout, true);       // 마감된 편도 품절
+assert.strictEqual(osakaDay(ps, "busan", "2026-12-31"), null);               // 운항 없음(요일표로는 목요일 운항)
+assert.strictEqual(osakaDay(null, "busan", "2026-12-31").time, "16:00");     // 데이터 없으면 요일표 대체
+assert.strictEqual(osakaDay(null, "busan", "2026-12-31").unknown, true);
+console.log("panstar render tests ok");

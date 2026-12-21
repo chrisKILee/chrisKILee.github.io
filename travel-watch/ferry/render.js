@@ -1,5 +1,6 @@
 // 전체 달력(후·시·오) + 노선 탭 3개(후쿠오카·시모노세키·오사카)를 그린다.
-// data.json(뉴카멜리아 공식 운임, 클라우드 갱신) + agency.json(판매처, 로컬 PC 갱신) + 오사카 운항 요일(고정).
+// data.json(뉴카멜리아 공식 운임, 클라우드 갱신) + agency.json(판매처, 로컬 PC 갱신)
+// + panstar.json(팬스타 운항일·인사이드 4인실 잔여·운임, 로컬 PC 갱신; 없으면 운항 요일표로 대체).
 (function () {
   "use strict";
   var OFFICIAL_URL = "https://www.camellia-line.co.jp/rs/";
@@ -9,7 +10,8 @@
   // 팬스타 오사카: 부산 출발 일(15:00)·화·목(16:00), 오사카 출발 월·수·금(17:00)
   var OSAKA = { busan: { 0: "15:00", 2: "16:00", 4: "16:00" }, osaka: { 1: "17:00", 3: "17:00", 5: "17:00" } };
   var OSAKA_MONTHS = 6;
-  var OSAKA_FARE = 200000; // 팬스타 인사이드 4인실 1인 편도(석식·조식 포함), 날짜 무관 고정
+  var OSAKA_FARE = 200000; // 팬스타 인사이드 4인실 1인 편도 일반 운임(데이터 없을 때 대체값)
+  var PS = null;           // panstar.json
 
   function get(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" })
@@ -71,7 +73,10 @@
     var s = el(href ? "a" : "span", "fare"), inner = el("span", cls);
     if (href) { s.href = href; s.target = "_blank"; s.rel = "noopener"; }
     if (tip) s.title = tip;
-    inner.appendChild(document.createTextNode(label + " "));
+    if (Array.isArray(label)) {  // [넓은 화면 라벨, 모바일 라벨]
+      inner.appendChild(el("span", "full", label[0] + " "));
+      inner.appendChild(el("span", "short", label[1] + " "));
+    } else inner.appendChild(document.createTextNode(label + " "));
     inner.appendChild(el("span", "full", price));
     inner.appendChild(el("span", "short", shortText));
     s.appendChild(inner);
@@ -84,15 +89,40 @@
     if (a.name) s.title = a.name.replace(/^[A-Z]-?\d*\.\s*/, "");
     return s;
   }
+  // 그날 팬스타 편 정보. null = 운항 없음. 데이터가 없으면 요일표로 대체(unknown: 잔여 미확인)
+  function osakaDay(ps, dir, iso) {
+    if (!ps || !ps[dir]) {
+      var t = OSAKA[dir][new Date(iso + "T00:00:00").getDay()];
+      return t ? { time: t, adult: OSAKA_FARE, fare: "일반", unknown: true, soldout: false } : null;
+    }
+    var r = ps[dir][iso];
+    if (!r) return null;
+    var ins = !r.closed && r.inside;
+    return { time: r.time, soldout: !ins, adult: ins ? ins.adult : null, child: ins ? ins.child : null,
+             fare: ins ? ins.fare : null, left: ins ? ins.left : 0, ocean: r.closed ? null : r.ocean };
+  }
+  function osakaTip(o, dirName) {
+    var t = dirName + " " + o.time + " 출발 · ";
+    if (o.unknown) return t + "인사이드 4인실 1인 편도 " + won(o.adult) + "원(요일표 기준, 잔여 미확인)";
+    if (o.soldout) return t + "인사이드 4인실 품절" + (o.ocean ? " · 오션뷰 " + won(o.ocean.adult) + "원 남음" : "");
+    return t + "인사이드 4인실 1인 편도 " + o.fare + " " + won(o.adult) + "원(소아 " + won(o.child) + "원) · 남은 " + o.left + "실";
+  }
+  function osakaSpan(o, label, cls, dirName, href, withTime) {
+    var tip = osakaTip(o, dirName), lead = withTime ? o.time + " · " : "";
+    if (o.soldout) return fareSpan(label, lead + "품절", "sold", "품절", href, tip);
+    var deal = o.fare && o.fare !== "일반";  // 모바일(short)은 금액만 — 시각은 탭 맨 위 시각표에 있다
+    return fareSpan(label, lead + (withTime ? "" : "편도 ") + won(o.adult) + "원", deal ? "deal" : cls,
+                    (withTime ? "" : "편") + (o.adult / 10000) + (withTime ? "만" : ""), href, tip);
+  }
   function osakaSpans(iso, withReturn) {
-    var dow = new Date(iso + "T00:00:00").getDay(), out = [];
-    var fare = "편도 " + won(OSAKA_FARE) + "원", tip = "팬스타 인사이드 4인실 1인 " + fare + "(석식·조식 포함)";
-    if (!withReturn) {  // 전체 달력: 다른 노선처럼 금액을 보여 주고 시각은 툴팁으로
-      if (OSAKA.busan[dow]) out.push(fareSpan("오", fare, "ro", "편" + OSAKA_FARE / 10000, PANSTAR_URL, "부산 " + OSAKA.busan[dow] + " 출발 · " + tip));
+    var out = [], go = osakaDay(PS, "busan", iso);
+    if (!withReturn) {  // 전체 달력: 금액(없으면 품절), 시각은 툴팁
+      if (go) out.push(osakaSpan(go, "오", "ro", "부산", PANSTAR_URL, false));
       return out;
     }
-    if (OSAKA.busan[dow]) out.push(fareSpan("오사카행", OSAKA.busan[dow] + " · " + won(OSAKA_FARE) + "원", "ro", OSAKA.busan[dow].slice(0, 2) + "시", null, "부산 출발 · " + tip));
-    if (OSAKA.osaka[dow]) out.push(fareSpan("부산행", OSAKA.osaka[dow] + " · " + won(OSAKA_FARE) + "원", "ro2", OSAKA.osaka[dow].slice(0, 2) + "시", null, "오사카 출발(돌아오는 배) · " + tip));
+    var back = osakaDay(PS, "osaka", iso);
+    if (go) out.push(osakaSpan(go, ["오사카행", "가는"], "ro", "부산", null, true));
+    if (back) out.push(osakaSpan(back, ["부산행", "오는"], "ro2", "오사카", null, true));
     return out;
   }
 
@@ -238,7 +268,10 @@
 
   function drawOsaka() {
     var sec = document.getElementById("r-osaka"), now = new Date(), keys = {}, today = todayIso();
-    for (var i = 0; i < OSAKA_MONTHS; i++) {
+    if (PS) ["busan", "osaka"].forEach(function (dir) {
+      Object.keys(PS[dir] || {}).forEach(function (d) { if (d >= today) keys[d.slice(0, 7)] = 1; });
+    });
+    for (var i = 0; !PS && i < OSAKA_MONTHS; i++) {
       var dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
       keys[isoOf(dt.getFullYear(), dt.getMonth() + 1, 1).slice(0, 7)] = 1;
     }
@@ -278,11 +311,12 @@
     document.querySelectorAll(".nights button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.n === key)); });
   }
 
-  Promise.all([get("data.json"), get("agency.json")]).then(function (res) {
+  Promise.all([get("data.json"), get("agency.json"), get("panstar.json")]).then(function (res) {
     var off = res[0], agRaw = res[1];
+    PS = res[2];
     document.getElementById("sub").textContent =
-      "판매처 갱신 " + (agRaw ? agRaw.updated : "없음") + " · 뉴카멜리아 공식 운임 갱신 " + (off ? off.updated : "없음") +
-      " · 판매처는 1인 왕복(원, 세금 별도)";
+      "판매처 갱신 " + (agRaw ? agRaw.updated : "없음") + " · 팬스타 갱신 " + (PS ? PS.updated : "없음") +
+      " · 뉴카멜리아 공식 운임 갱신 " + (off ? off.updated : "없음") + " · 후·시는 1인 왕복, 오사카는 1인 편도(원)";
     drawAgency(agRaw, savedNights());
     document.querySelector(".nights").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-n]");
