@@ -9,6 +9,7 @@
   // 팬스타 오사카: 부산 출발 일(15:00)·화·목(16:00), 오사카 출발 월·수·금(17:00)
   var OSAKA = { busan: { 0: "15:00", 2: "16:00", 4: "16:00" }, osaka: { 1: "17:00", 3: "17:00", 5: "17:00" } };
   var OSAKA_MONTHS = 6;
+  var OSAKA_FARE = 200000; // 팬스타 인사이드 4인실 1인 편도(석식·조식 포함), 날짜 무관 고정
 
   function get(url) {
     return fetch(url + "?t=" + Date.now(), { cache: "no-store" })
@@ -66,9 +67,10 @@
     return out;
   }
 
-  function fareSpan(label, price, cls, shortText, href) {
+  function fareSpan(label, price, cls, shortText, href, tip) {
     var s = el(href ? "a" : "span", "fare"), inner = el("span", cls);
     if (href) { s.href = href; s.target = "_blank"; s.rel = "noopener"; }
+    if (tip) s.title = tip;
     inner.appendChild(document.createTextNode(label + " "));
     inner.appendChild(el("span", "full", price));
     inner.appendChild(el("span", "short", shortText));
@@ -84,8 +86,13 @@
   }
   function osakaSpans(iso, withReturn) {
     var dow = new Date(iso + "T00:00:00").getDay(), out = [];
-    if (OSAKA.busan[dow]) out.push(fareSpan("오", OSAKA.busan[dow], "ro", OSAKA.busan[dow].slice(0, 2) + "시", withReturn ? null : PANSTAR_URL));
-    if (withReturn && OSAKA.osaka[dow]) out.push(fareSpan("귀", OSAKA.osaka[dow], "ro2", OSAKA.osaka[dow].slice(0, 2) + "시"));
+    var fare = "편도 " + won(OSAKA_FARE) + "원", tip = "팬스타 인사이드 4인실 1인 " + fare + "(석식·조식 포함)";
+    if (!withReturn) {  // 전체 달력: 다른 노선처럼 금액을 보여 주고 시각은 툴팁으로
+      if (OSAKA.busan[dow]) out.push(fareSpan("오", fare, "ro", "편" + OSAKA_FARE / 10000, PANSTAR_URL, "부산 " + OSAKA.busan[dow] + " 출발 · " + tip));
+      return out;
+    }
+    if (OSAKA.busan[dow]) out.push(fareSpan("오사카행", OSAKA.busan[dow] + " · " + won(OSAKA_FARE) + "원", "ro", OSAKA.busan[dow].slice(0, 2) + "시", null, "부산 출발 · " + tip));
+    if (OSAKA.osaka[dow]) out.push(fareSpan("부산행", OSAKA.osaka[dow] + " · " + won(OSAKA_FARE) + "원", "ro2", OSAKA.osaka[dow].slice(0, 2) + "시", null, "오사카 출발(돌아오는 배) · " + tip));
     return out;
   }
 

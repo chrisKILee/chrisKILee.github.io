@@ -118,3 +118,11 @@ def test_render_js_is_cache_busted_with_its_hash():
     v = hashlib.md5((HERE.parent / "render.js").read_bytes()).hexdigest()[:8]
     html = (HERE.parent / "index.html").read_text(encoding="utf-8")
     assert re.search(r'<script src="render\.js\?v=' + v + '"></script>', html), f"render.js?v={v} 로 바꿀 것"
+
+
+def test_osaka_shows_fixed_fare_and_readable_labels():
+    js = (HERE.parent / "render.js").read_text(encoding="utf-8")
+    html = (HERE.parent / "index.html").read_text(encoding="utf-8")
+    assert "OSAKA_FARE = 200000" in js            # 인사이드 4인실 1인 편도 고정 운임
+    assert '"귀"' not in js and ">귀<" not in html  # 「귀」 대신 오사카행·부산행
+    assert "오사카행" in js and "부산행" in js
