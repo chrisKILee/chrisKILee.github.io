@@ -63,7 +63,7 @@ def test_best_round_trips_sorted_by_total_within_nights():
 def test_page_reads_both_json_files():
     page = (HERE.parent / "index.html").read_text(encoding="utf-8")
     script = (HERE.parent / "render.js").read_text(encoding="utf-8")
-    assert 'src="render.js"' in page
+    assert 'src="render.js?v=' in page
     assert "data.json" in script and "agency.json" in script
     assert fw.BOOKING_URL in page
 
@@ -109,3 +109,12 @@ def test_render_nights_filter_js():
         pytest.skip("node 없음")
     r = subprocess.run([node, str(HERE / "test_render_nights.cjs")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_render_js_is_cache_busted_with_its_hash():
+    # render.js는 4시간 캐시된다 — 내용이 바뀌면 주소(?v=)도 바뀌어야 옛 스크립트와 섞이지 않는다
+    import hashlib
+    import re
+    v = hashlib.md5((HERE.parent / "render.js").read_bytes()).hexdigest()[:8]
+    html = (HERE.parent / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<script src="render\.js\?v=' + v + '"></script>', html), f"render.js?v={v} 로 바꿀 것"
